@@ -29,12 +29,13 @@ const chatSchema = z.object({
 
 /* Model IDs must be ones the Gemini API still serves: the 2.5 family was
    retired and returns 404 "model not found" (Vercel logs 29 Nov 2026).
-   Swift uses gemini-3.6-flash (proven live in MediLens on a free key);
-   Clever and Deep use gemini-4-hydrogen (Google's current model, free tier
-   for all Google AI Studio tiers, released 12 Nov 2026). */
+   Free-tier quota is per model family: Flash/Hydrogen allow only ~20
+   requests/day, Flash-Lite allows ~500/day (15/min), so Swift and Clever
+   use Flash-Lite models and Deep keeps Hydrogen for the smartest answers.
+   All three accept image/PDF input. */
 const GEMINI_MODEL: Record<z.infer<typeof chatSchema>["model"], string> = {
-  Swift: "gemini-3.6-flash",
-  Clever: "gemini-4-hydrogen",
+  Swift: "gemini-3.1-flash-lite",
+  Clever: "gemini-3.5-flash-lite",
   Deep: "gemini-4-hydrogen",
 };
 
