@@ -26,6 +26,8 @@ import alfjrS4 from "@/assets/alfjr-s4.jpg";
 import { CrowdCanvas } from "@/components/CrowdCanvas";
 import { BlastPortrait } from "@/components/ui/blast-portrait";
 import FrostedDigitalClock from "@/components/ui/frosted-digital-clock";
+import { LensClock } from "@/components/ui/lens-clock";
+import { ClockSwitch, type ClockMode } from "@/components/ui/clock-switch";
 
 import GlassCard from "@/components/ui/glass-card";
 import HangingIdCard from "@/components/ui/hanging-id-card";
@@ -995,6 +997,8 @@ function Faq() {
 
 function Index() {
   const [showClock, setShowClock] = useState(true);
+  const [clockMode, setClockMode] = useState<ClockMode>("digital");
+  const toggleClock = () => setClockMode((m) => (m === "digital" ? "analog" : "digital"));
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = window.localStorage.getItem("portfolio-theme");
@@ -1078,25 +1082,29 @@ function Index() {
           showClock ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        {/* Frosted glass desk clock — dark face, cyan LED digits, frost clears on hover, click toggles 12/24h. */}
-        <FrostedDigitalClock
-          width={220}
-          faceColor="#23272e"
-          frameColor="#0C0C0C"
-          digitColor="#62c8d4"
-          glow
-          frost={1.6}
-          showFrostControl={false}
-          showFocus={false}
-          hour12={false}
-          showSeconds
-          showDate
-          blinkColon
-          clearOnHover
-          shadow
-          backgroundColor="transparent"
-          compact
-        />
+        {/* Corner clock: frosted digital by default; the dock switch swaps in the fisheye lens analog clock. */}
+        {clockMode === "digital" ? (
+          <FrostedDigitalClock
+            width={220}
+            faceColor="#23272e"
+            frameColor="#0C0C0C"
+            digitColor="#62c8d4"
+            glow
+            frost={1.6}
+            showFrostControl={false}
+            showFocus={false}
+            hour12={false}
+            showSeconds
+            showDate
+            blinkColon
+            clearOnHover
+            shadow
+            backgroundColor="transparent"
+            compact
+          />
+        ) : (
+          <LensClock size={200} ink="#D7E2EA" accent="#62c8d4" className="mx-auto" />
+        )}
       </div>
       
       <div className="keep-color pointer-events-none fixed inset-0 z-0 opacity-30">
@@ -1133,6 +1141,9 @@ function Index() {
             >
               <Sparkles className="h-4 w-4" />
             </button>
+          </div>
+          <div className="self-center">
+            <ClockSwitch value={clockMode} onChange={setClockMode} />
           </div>
           <div className="self-center pl-1">
             <ThemeSwitch value={theme} onChange={changeTheme} />
