@@ -30,7 +30,7 @@ const chatSchema = z.object({
 const GEMINI_MODEL: Record<z.infer<typeof chatSchema>["model"], string> = {
   Swift: "gemini-2.5-flash-lite",
   Clever: "gemini-2.5-flash",
-  Deep: "gemini-2.5-pro",
+  Deep: "gemini-4-hydrogen",
 };
 
 const SYSTEM_PROMPT = [
