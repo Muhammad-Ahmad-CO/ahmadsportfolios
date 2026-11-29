@@ -312,15 +312,11 @@ function Hero() {
           <h1 className="hero-heading sr-only">Hi, I&rsquo;m Muhammad Ahmed</h1>
           <div className="mx-auto w-full max-w-[1400px]">
             <ParticleText text="HI, I'M" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={45} />
-            {/* Desktop: single line (fits at full size). Mobile: split into two
-                lines so MUHAMMAD / AHMED render at the same glyph size as
-                HI, I'M — one line cannot fit a ~390px viewport at that size
-                because ParticleText shrinks text to fit the width. */}
-            <ParticleText text="MUHAMMAD AHMED" className="particle-heading hidden h-[18vw] max-h-[185px] w-full sm:block" cursorRadius={55} />
-            <div className="sm:hidden">
-              <ParticleText text="MUHAMMAD" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
-              <ParticleText text="AHMED" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
-            </div>
+            {/* Name split into two lines so MUHAMMAD / AHMED render at the same
+                glyph height as HI, I'M — one line cannot fit the viewport at
+                that size because ParticleText shrinks the text to fit the width. */}
+            <ParticleText text="MUHAMMAD" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
+            <ParticleText text="AHMED" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
           </div>
         </FadeIn>
       </div>
@@ -997,7 +993,7 @@ function Faq() {
 
 function Index() {
   const [showClock, setShowClock] = useState(true);
-  const [clockMode, setClockMode] = useState<ClockMode>("digital");
+  const [clockMode, setClockMode] = useState<ClockMode>("analog");
   const toggleClock = () => setClockMode((m) => (m === "digital" ? "analog" : "digital"));
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
@@ -1078,19 +1074,19 @@ function Index() {
       <div id="theme-wipe-overlay" aria-hidden="true" className="theme-wipe-overlay" />
       <Preloader duration={1800} fadeDuration={700} routeDebounce={150} showOnRouteChange={false} />
       <div
-        className={`hidden sm:block fixed sm:top-4 sm:left-5 md:top-5 md:left-6 z-50 w-[220px] sm:scale-90 transition-opacity duration-300 ${
+        className={`hidden sm:block fixed sm:top-4 sm:left-5 md:top-5 md:left-6 z-50 w-[195px] sm:scale-90 transition-opacity duration-300 ${
           showClock ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        {/* Corner clock: frosted digital by default; the dock switch swaps in the fisheye lens analog clock. */}
+        {/* Corner clock: analog by default; the dock switch swaps in the frosted digital clock. */}
         {clockMode === "digital" ? (
           <FrostedDigitalClock
-            width={220}
-            faceColor="#23272e"
+            width={190}
+            faceColor="#0C0C0C"
             frameColor="#0C0C0C"
             digitColor="#62c8d4"
             glow
-            frost={1.6}
+            frost={0}
             showFrostControl={false}
             showFocus={false}
             hour12={false}
@@ -1103,7 +1099,7 @@ function Index() {
             compact
           />
         ) : (
-          <LensClock size={200} ink="#D7E2EA" accent="#62c8d4" className="mx-auto" />
+          <LensClock size={175} ink="#D7E2EA" accent="#62c8d4" className="mx-auto" />
         )}
       </div>
       
