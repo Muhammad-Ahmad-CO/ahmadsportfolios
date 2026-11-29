@@ -38,6 +38,7 @@ import { Dock, DockIcon } from "@/components/ui/dock";
 import { CodeBlast } from "@/components/ui/code-blast";
 import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
 import { DecodeText } from "@/components/ui/decode-text";
+import ServiceDemo, { type ServiceDemoKind } from "@/components/ui/service-demos";
 import KeycapOrb, { type Keycap } from "@/components/ui/keycap-orb";
 import { ParticleText } from "@/components/ui/particle-text";
 import { ThemeSwitch, type ThemeMode } from "@/components/ui/theme-switch";
@@ -595,13 +596,14 @@ function About() {
 }
 
 
-const SERVICES = [
-  { n: "01", name: "AI Integration & Web Apps", d: "Seamlessly embedding intelligent models and third-party AI services into existing systems — and building responsive, modern web apps that leverage AI on the frontend and backend." },
-  { n: "02", name: "Computer Vision Solutions", d: "Real-time hand tracking, object detection, and MediaPipe-powered interactive experiences." },
-  { n: "03", name: "Intelligent Automation", d: "Automating repetitive coding tasks, data pipelines, and workflow optimisation using LLMs and scripting." },
+const SERVICES: { n: string; name: string; d: string; demo: ServiceDemoKind }[] = [
+  { n: "01", name: "AI Integration & Web Apps", d: "Seamlessly embedding intelligent models and third-party AI services into existing systems — and building responsive, modern web apps that leverage AI on the frontend and backend.", demo: "ai" },
+  { n: "02", name: "Computer Vision Solutions", d: "Real-time hand tracking, object detection, and MediaPipe-powered interactive experiences.", demo: "vision" },
+  { n: "03", name: "Intelligent Automation", d: "Automating repetitive coding tasks, data pipelines, and workflow optimisation using LLMs and scripting.", demo: "automation" },
 ];
 
 function Services() {
+  const [openDemo, setOpenDemo] = useState<number | null>(null);
   return (
     <section
       id="services"
@@ -619,7 +621,18 @@ function Services() {
         {SERVICES.map((s, i) => (
           <FadeIn key={s.n} delay={i * 0.08}>
             <div
-              className="flex flex-col md:flex-row md:items-center gap-3 md:gap-10 py-8 md:py-10"
+              role="button"
+              tabIndex={0}
+              aria-expanded={openDemo === i}
+              aria-label={`${s.name} — try the live demo`}
+              onClick={() => setOpenDemo(openDemo === i ? null : i)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setOpenDemo(openDemo === i ? null : i);
+                }
+              }}
+              className="flex cursor-pointer flex-col md:flex-row md:items-center gap-3 md:gap-10 py-8 md:py-10 select-none"
               style={{ borderTop: "1px solid rgba(12,12,12,0.15)" }}
             >
               <span
@@ -637,7 +650,21 @@ function Services() {
               <p className="text-[#0C0C0C]/60 md:flex-1 md:text-right text-base md:text-lg max-w-2xl md:ml-auto">
                 {s.d}
               </p>
+              <span className="inline-flex shrink-0 items-center gap-1.5 self-start md:self-center rounded-full border border-black/20 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#0C0C0C]/70">
+                Live demo
+                <span
+                  className="inline-block transition-transform duration-300"
+                  style={{ transform: openDemo === i ? "rotate(180deg)" : "none" }}
+                >
+                  ▾
+                </span>
+              </span>
             </div>
+            {openDemo === i && (
+              <div className="service-demo-in pb-8 md:pb-10">
+                <ServiceDemo kind={s.demo} />
+              </div>
+            )}
           </FadeIn>
         ))}
         <div style={{ borderTop: "1px solid rgba(12,12,12,0.15)" }} />

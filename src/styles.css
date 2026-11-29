@@ -672,6 +672,12 @@ html.eye-mode {
   from { opacity: 0; transform: translateY(8px) scale(0.96); }
   to { opacity: 1; transform: none; }
 }
+/* Services live-demo panel entrance (28 Nov 2026). */
+@keyframes service-demo-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.service-demo-in { animation: service-demo-in 0.35s ease; }
 @media (max-width: 640px) {
   .mascot-bubble {
     right: 12px;
