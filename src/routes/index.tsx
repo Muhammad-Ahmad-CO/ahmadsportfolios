@@ -307,16 +307,19 @@ function Hero() {
       </FadeIn>
 
       {/* Heading */}
-      <div className="mt-20 sm:mt-8 md:-mt-5 px-4">
+      <div className="mt-20 sm:mt-8 md:-mt-5">
         <FadeIn y={40} delay={0.15}>
           <h1 className="hero-heading sr-only">Hi, I&rsquo;m Muhammad Ahmed</h1>
-          <div className="mx-auto w-full max-w-[1400px]">
+          <div className="w-full">
             <ParticleText text="HI, I'M" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={45} />
-            {/* Name split into two lines so MUHAMMAD / AHMED render at the same
-                glyph height as HI, I'M — one line cannot fit the viewport at
-                that size because ParticleText shrinks the text to fit the width. */}
-            <ParticleText text="MUHAMMAD" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
-            <ParticleText text="AHMED" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
+            {/* Single line, as wide as the viewport allows, so the name renders
+                as big as one line can be — the full width plus a wider fit
+                (0.98) is what makes it bigger than before. */}
+            <ParticleText text="MUHAMMAD AHMED" className="particle-heading hidden h-[18vw] max-h-[185px] w-full sm:block" cursorRadius={55} fitRatio={0.98} letterSpacing={-0.1} />
+            <div className="sm:hidden">
+              <ParticleText text="MUHAMMAD" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
+              <ParticleText text="AHMED" className="particle-heading h-[18vw] max-h-[185px] w-full" cursorRadius={55} />
+            </div>
           </div>
         </FadeIn>
       </div>
@@ -1074,14 +1077,14 @@ function Index() {
       <div id="theme-wipe-overlay" aria-hidden="true" className="theme-wipe-overlay" />
       <Preloader duration={1800} fadeDuration={700} routeDebounce={150} showOnRouteChange={false} />
       <div
-        className={`hidden sm:block fixed sm:top-4 sm:left-5 md:top-5 md:left-6 z-50 w-[195px] sm:scale-90 transition-opacity duration-300 ${
+        className={`hidden sm:block fixed sm:top-4 sm:left-5 md:top-5 md:left-6 z-50 w-[165px] sm:scale-90 transition-opacity duration-300 ${
           showClock ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
         {/* Corner clock: analog by default; the dock switch swaps in the frosted digital clock. */}
         {clockMode === "digital" ? (
           <FrostedDigitalClock
-            width={190}
+            width={160}
             faceColor="#0C0C0C"
             frameColor="#0C0C0C"
             digitColor="#62c8d4"
@@ -1099,7 +1102,7 @@ function Index() {
             compact
           />
         ) : (
-          <LensClock size={175} ink="#D7E2EA" accent="#62c8d4" className="mx-auto" />
+          <LensClock size={150} ink="#D7E2EA" accent="#62c8d4" className="mx-auto" />
         )}
       </div>
       

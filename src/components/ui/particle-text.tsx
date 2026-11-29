@@ -17,12 +17,18 @@ export function ParticleText({
   colors = ["#E8F1F6", "#D7E2EA", "#BBCCD7", "#9FB4C2"],
   density = 3,
   cursorRadius = 55,
+  fitRatio = 0.94,
+  letterSpacing = 0,
 }: {
   text: string;
   className?: string;
   colors?: string[];
   density?: number;
   cursorRadius?: number;
+  /** Fraction of the container width the text may use (default 0.94). */
+  fitRatio?: number;
+  /** Extra tracking between letters, in em (negative pulls letters together). */
+  letterSpacing?: number;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -56,19 +62,36 @@ export function ParticleText({
       const octx = off.getContext("2d");
       if (!octx) return;
 
-      // fit font size to width
+      // fit font size to width (letter-spacing counts toward the width)
       let fontSize = Math.min(height * 0.85, width * 0.22);
-      const fit = (size: number) => {
+      const textWidth = (size: number) => {
         octx.font = `900 ${size * dpr}px Kanit, system-ui, sans-serif`;
-        return octx.measureText(text).width;
+        if (!letterSpacing) return octx.measureText(text).width;
+        let w = 0;
+        for (const ch of text) w += octx.measureText(ch).width;
+        return w + letterSpacing * size * dpr * (text.length - 1);
       };
-      while (fontSize > 8 && fit(fontSize) > width * dpr * 0.94) fontSize -= 2;
+      while (fontSize > 8 && textWidth(fontSize) > width * dpr * fitRatio) fontSize -= 2;
 
       octx.clearRect(0, 0, off.width, off.height);
       octx.fillStyle = "#fff";
-      octx.textAlign = "center";
       octx.textBaseline = "middle";
-      octx.fillText(text, off.width / 2, off.height / 2);
+      octx.font = `900 ${fontSize * dpr}px Kanit, system-ui, sans-serif`;
+      if (!letterSpacing) {
+        octx.textAlign = "center";
+        octx.fillText(text, off.width / 2, off.height / 2);
+      } else {
+        // draw char by char so the negative tracking applies (canvas has no
+        // reliable letterSpacing here)
+        octx.textAlign = "left";
+        const w = textWidth(fontSize);
+        let x = (off.width - w) / 2;
+        const ls = letterSpacing * fontSize * dpr;
+        for (const ch of text) {
+          octx.fillText(ch, x, off.height / 2);
+          x += octx.measureText(ch).width + ls;
+        }
+      }
 
       const data = octx.getImageData(0, 0, off.width, off.height).data;
       const step = Math.max(2, Math.round(density * dpr));
@@ -153,7 +176,7 @@ export function ParticleText({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
     };
-  }, [text, density, colors, cursorRadius]);
+  }, [text, density, colors, cursorRadius, fitRatio, letterSpacing]);
 
   return (
     <div ref={wrapRef} className={className} aria-hidden="true">
