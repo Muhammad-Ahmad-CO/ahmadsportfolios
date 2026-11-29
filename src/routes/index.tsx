@@ -39,6 +39,7 @@ import { CodeBlast } from "@/components/ui/code-blast";
 import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
 import { DecodeText } from "@/components/ui/decode-text";
 import ServiceDemo, { type ServiceDemoKind } from "@/components/ui/service-demos";
+import ProjectEstimator from "@/components/ui/project-estimator";
 import KeycapOrb, { type Keycap } from "@/components/ui/keycap-orb";
 import { ParticleText } from "@/components/ui/particle-text";
 import { ThemeSwitch, type ThemeMode } from "@/components/ui/theme-switch";
@@ -669,6 +670,7 @@ function Services() {
         ))}
         <div style={{ borderTop: "1px solid rgba(12,12,12,0.15)" }} />
       </div>
+      <ProjectEstimator />
     </section>
   );
 }
