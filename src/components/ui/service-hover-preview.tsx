@@ -219,11 +219,17 @@ export default function ServiceHoverPreview({
         <div className="h-1.5 w-full" style={{ background: p.tint }} />
         {p.video ? (
           <video
+            ref={(el) => {
+              // Force playback on mount: the autoplay attribute alone is not
+              // enough in every browser (muted autoplay can still stall).
+              if (el) el.play().catch(() => {});
+            }}
             src={p.img}
             autoPlay
             muted
             loop
             playsInline
+            preload="auto"
             className="h-[170px] w-full object-cover"
           />
         ) : (
