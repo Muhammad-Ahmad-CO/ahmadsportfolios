@@ -25,7 +25,7 @@ import alfjrS4 from "@/assets/alfjr-s4.jpg";
 
 import { CrowdCanvas } from "@/components/CrowdCanvas";
 import { BlastPortrait } from "@/components/ui/blast-portrait";
-import FlipClock from "@/components/ui/flip-clock";
+import FrostedDigitalClock from "@/components/ui/frosted-digital-clock";
 
 import GlassCard from "@/components/ui/glass-card";
 import HangingIdCard from "@/components/ui/hanging-id-card";
@@ -43,7 +43,6 @@ import ServiceHoverPreview, { type HoverService } from "@/components/ui/service-
 import KeycapOrb, { type Keycap } from "@/components/ui/keycap-orb";
 import { ParticleText } from "@/components/ui/particle-text";
 import { ThemeSwitch, type ThemeMode } from "@/components/ui/theme-switch";
-import { ClockSwitch, type ClockMode } from "@/components/ui/clock-switch";
 import { FaqBuildOverlay } from "@/components/ui/faq-build-animation";
 
 const FloatingStar = lazy(() => import("@/components/floating-star"));
@@ -1040,8 +1039,6 @@ function Index() {
     window.setTimeout(() => setTheme(next), 700);
     window.setTimeout(() => overlay.classList.remove("theme-wipe-run"), 1450);
   };
-  const [clockMode, setClockMode] = useState<"digital" | "analog">("digital");
-  const toggleClock = () => setClockMode((m) => (m === "digital" ? "analog" : "digital"));
   useEffect(() => {
     const onScroll = () => setShowClock(window.scrollY < window.innerHeight * 0.7);
     onScroll();
@@ -1077,11 +1074,29 @@ function Index() {
       <div id="theme-wipe-overlay" aria-hidden="true" className="theme-wipe-overlay" />
       <Preloader duration={1800} fadeDuration={700} routeDebounce={150} showOnRouteChange={false} />
       <div
-        className={`hidden sm:block fixed sm:top-4 sm:left-5 md:top-5 md:left-6 z-50 sm:scale-90 transition-opacity duration-300 ${
+        className={`hidden sm:block fixed sm:top-4 sm:left-5 md:top-5 md:left-6 z-50 w-[220px] sm:scale-90 transition-opacity duration-300 ${
           showClock ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        <FlipClock mode={clockMode} onToggle={toggleClock} />
+        {/* Frosted glass desk clock — dark face, cyan LED digits, frost clears on hover, click toggles 12/24h. */}
+        <FrostedDigitalClock
+          width={220}
+          faceColor="#23272e"
+          frameColor="#0C0C0C"
+          digitColor="#62c8d4"
+          glow
+          frost={1.6}
+          showFrostControl={false}
+          showFocus={false}
+          hour12={false}
+          showSeconds
+          showDate
+          blinkColon
+          clearOnHover
+          shadow
+          backgroundColor="transparent"
+          compact
+        />
       </div>
       
       <div className="keep-color pointer-events-none fixed inset-0 z-0 opacity-30">
@@ -1118,9 +1133,6 @@ function Index() {
             >
               <Sparkles className="h-4 w-4" />
             </button>
-          </div>
-          <div className="self-center">
-            <ClockSwitch value={clockMode} onChange={setClockMode} />
           </div>
           <div className="self-center pl-1">
             <ThemeSwitch value={theme} onChange={changeTheme} />
