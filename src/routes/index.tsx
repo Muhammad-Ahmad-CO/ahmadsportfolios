@@ -40,6 +40,7 @@ import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
 import { DecodeText } from "@/components/ui/decode-text";
 import ServiceDemo, { type ServiceDemoKind } from "@/components/ui/service-demos";
 import ProjectEstimator from "@/components/ui/project-estimator";
+import ServiceHoverPreview, { type HoverService } from "@/components/ui/service-hover-preview";
 import KeycapOrb, { type Keycap } from "@/components/ui/keycap-orb";
 import { ParticleText } from "@/components/ui/particle-text";
 import { ThemeSwitch, type ThemeMode } from "@/components/ui/theme-switch";
@@ -605,10 +606,19 @@ const SERVICES: { n: string; name: string; d: string; demo: ServiceDemoKind }[] 
 
 function Services() {
   const [openDemo, setOpenDemo] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<HoverService | null>(null);
+  const mouseRef = useRef({ x: 0, y: 0 });
+  const [canHover, setCanHover] = useState(false);
+  useEffect(() => {
+    setCanHover(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  }, []);
   return (
     <section
       id="services"
       className="keep-color bg-white rounded-t-[40px] md:rounded-t-[60px] px-5 sm:px-8 md:px-10 py-20 md:py-28"
+      onMouseMove={(e) => {
+        mouseRef.current = { x: e.clientX, y: e.clientY };
+      }}
     >
       <FadeIn>
         <h2
@@ -618,7 +628,7 @@ function Services() {
           Services
         </h2>
       </FadeIn>
-      <div>
+      <div onMouseLeave={() => setHovered(null)}>
         {SERVICES.map((s, i) => (
           <FadeIn key={s.n} delay={i * 0.08}>
             <div
@@ -627,6 +637,7 @@ function Services() {
               aria-expanded={openDemo === i}
               aria-label={`${s.name} — try the live demo`}
               onClick={() => setOpenDemo(openDemo === i ? null : i)}
+              onMouseEnter={() => setHovered(s.demo)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
@@ -671,6 +682,7 @@ function Services() {
         <div style={{ borderTop: "1px solid rgba(12,12,12,0.15)" }} />
       </div>
       <ProjectEstimator />
+      {canHover && <ServiceHoverPreview service={openDemo === null ? hovered : null} mouse={mouseRef} />}
     </section>
   );
 }
