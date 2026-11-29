@@ -5,7 +5,7 @@ import RetroAiChat, {
   type RetroAiChatInfo,
   type RetroChatMessage,
 } from "@/components/ui/retro-ai-chat";
-import { askAiChat } from "@/lib/ai-chat.functions";
+import { askAiChat, type AskAiChatResult } from "@/lib/ai-chat.functions";
 
 /**
  * AI chat overlay for the portfolio. Opens when the cloud mascot is clicked.
@@ -27,6 +27,46 @@ function fileToBase64(file: File): Promise<string> {
     reader.onerror = () => reject(new Error("Could not read file"));
     reader.readAsDataURL(file);
   });
+}
+
+/* The stress test (29 Nov 2026, 60 questions on Swift) found two
+   reliability problems: instant "Something went wrong" errors (7 of 60,
+   all transient — every one recovered on retry) and requests that hung
+   with no reply for 90s+ (4 of 60, leaving the chat stuck on
+   "CONNECTING · TRANSMITTING…" until the chat was closed, which wiped
+   the history). This wrapper fixes both: it gives up after 60s instead
+   of hanging forever, and retries once after 15s on a backend error.
+   History is never lost. */
+async function askWithRetry(args: {
+  message: string;
+  model: "Swift" | "Clever" | "Deep";
+  history: { role: "user" | "ai"; text: string }[];
+  files: { name: string; mimeType: string; data: string }[];
+}) {
+  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  const attempt = () =>
+    askAiChat({ data: args }).catch(() => ({ ok: false, error: "api-error" }) as const);
+  const timed = async (): Promise<AskAiChatResult | null> => {
+    const result = await Promise.race([
+      attempt(),
+      wait(60_000).then(() => null),
+    ]);
+    return result;
+  };
+  const first = await timed();
+  if (first && first.ok) return first;
+  if (first && first.error !== "api-error") return first;
+  await wait(15_000);
+  const second = await timed();
+  if (second) return second;
+  return { ok: false, error: "api-error" } as const;
+}
+
+function fallbackNote(message: string): string {
+  const ur = /\b(kaun|kon|kya|hai|hain|mere|mujhe|batao|kaise|karein|karen|uske|kaisa)\b/i.test(message);
+  return ur
+    ? "Deep ki aaj ki limit khatam hai, is liye Clever se jawab de raha hun."
+    : "Deep's daily limit is finished, so I'm answering with Clever instead.";
 }
 
 export default function AiChatOverlay({ onClose }: { onClose: () => void }) {
@@ -92,12 +132,19 @@ export default function AiChatOverlay({ onClose }: { onClose: () => void }) {
     }
 
     const history = next.slice(-11, -1);
-    const result = await askAiChat({
-      data: { message, model: info.model, history, files },
+    const result = await askWithRetry({
+      message,
+      // The knob only ever holds one of the three model names.
+      model: info.model as "Swift" | "Clever" | "Deep",
+      history,
+      files,
     });
 
     if (result.ok) {
-      setMessages([...next, { role: "ai", text: result.reply }]);
+      const text = result.fallback
+        ? `${fallbackNote(message)}\n\n${result.reply}`
+        : result.reply;
+      setMessages([...next, { role: "ai", text }]);
     } else if (result.error === "no-key") {
       setMessages([
         ...next,
