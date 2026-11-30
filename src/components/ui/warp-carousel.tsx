@@ -1064,6 +1064,12 @@ export function WarpCarousel({
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
   const lastIndex = React.useRef(current);
+  // [PORTFOLIO] The pasted component lets its internal index run past the
+  // card count (autoplay adds stepN every spin, so after ~5 spins it is
+  // >= realCount) and even negative on left arrows/drags. The parent looks
+  // the project up by index, so a raw value makes PROJECTS[index]
+  // undefined and the file silently never opens — the live failure. Wrap it.
+  const frontProject = () => mod(lastIndex.current, realCount);
   const request = React.useCallback((next: number) => {
     const p = props.current;
     if (p.onIndexChange) p.onIndexChange(mod(next, p.realCount));
@@ -1391,7 +1397,7 @@ export function WarpCarousel({
       if (u > 168) request(lastIndex.current + 1);
       else if (u < -168) request(lastIndex.current - 1);
       // [PORTFOLIO] a click on the front card opens its file
-      else onCardClick?.(lastIndex.current);
+      else onCardClick?.(frontProject());
       return;
     }
     if (now - L.lastT > 0.08) L.v = 0;
@@ -1431,13 +1437,13 @@ export function WarpCarousel({
       if (Math.abs(u) > 168) return;
       if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 24) return;
     }
-    onCardClick?.(lastIndex.current);
+    onCardClick?.(frontProject());
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     // [PORTFOLIO] Enter opens the front card's file
     if (e.key === "Enter") {
       e.preventDefault();
-      onCardClick?.(lastIndex.current);
+      onCardClick?.(frontProject());
       return;
     }
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
