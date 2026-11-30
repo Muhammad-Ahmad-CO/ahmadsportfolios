@@ -1042,9 +1042,10 @@ const RECORDS: DiscCascadeItem[] = [
 
 /* ------------------------------ discs (Task 23) --------------------------- */
 /* One entry per record on the player, derived from RECORDS above: the disc's
-   look is its photo (labelImage — the poster, cut circular by the label) and
-   its name is the record title. `tracks` is empty for now, so every disc
-   plays the default lo-fi side until the user sends that disc's song. */
+   look is its photo (labelImage — the poster, printed across the whole
+   record face as a picture disc, Task 24 fix) and its name is the record
+   title. `tracks` is empty for now, so every disc plays the default lo-fi
+   side until the user sends that disc's song. */
 type Disc = {
   id: string;
   name: string;

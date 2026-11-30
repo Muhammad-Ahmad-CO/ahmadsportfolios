@@ -1725,7 +1725,15 @@ export function Turntable({
                       ),
                       `radial-gradient(circle, rgba(0,0,0,0) ${R_LEAD - 0.5}px, rgba(255,255,255,.08) ${R_LEAD + 1}px, rgba(255,255,255,.03) ${REC_R - 1}px, rgba(255,255,255,.14) ${REC_R - 0.4}px, rgba(0,0,0,0) ${REC_R}px)`,
                       `radial-gradient(circle, rgba(0,0,0,0) ${LABEL_R}px, rgba(255,255,255,.05) ${LABEL_R + 1}px, rgba(255,255,255,.02) ${R_IN - 2}px, rgba(0,0,0,0) ${R_IN}px)`,
-                      `radial-gradient(circle, ${mix(vinyl, WHITE, 0.05)}, ${vinyl} 70%, ${mix(vinyl, BLACK, 0.2)})`,
+                      /* Picture disc (Task 24 fix): when the disc carries a
+                         poster, the poster IS the record face — printed
+                         edge to edge like a real picture disc, so the disc
+                         you pick is unmistakable on the player instead of
+                         a black record with a tiny label. The groove rings
+                         above still read over it; it spins with the record. */
+                      labelImage
+                        ? `url("${labelImage}") center / cover no-repeat`
+                        : `radial-gradient(circle, ${mix(vinyl, WHITE, 0.05)}, ${vinyl} 70%, ${mix(vinyl, BLACK, 0.2)})`,
                     ].join(", "),
                     boxShadow: "inset 0 0 0 1px rgba(255,255,255,.06)",
                   }}
@@ -1750,7 +1758,14 @@ export function Turntable({
                       width: LABEL_R * 2,
                       height: LABEL_R * 2,
                       borderRadius: "50%",
-                      background: `radial-gradient(circle, rgba(0,0,0,0) ${LABEL_R - 6}px, ${alpha(accent, 0.9)} ${LABEL_R - 5.5}px, ${alpha(accent, 0.9)} ${LABEL_R - 4}px, rgba(0,0,0,0) ${LABEL_R - 3.5}px), ${PAPER}, ${mix(paper, BLACK, 0.04)}`,
+                      /* On a picture disc the poster already covers the
+                         centre, so the label keeps only its accent ring and
+                         no paper, no print — the photo runs uninterrupted
+                         to the spindle. Without a poster, the paper label
+                         with its print (below) is the record's face. */
+                      background: labelImage
+                        ? `radial-gradient(circle, rgba(0,0,0,0) ${LABEL_R - 6}px, ${alpha(accent, 0.9)} ${LABEL_R - 5.5}px, ${alpha(accent, 0.9)} ${LABEL_R - 4}px, rgba(0,0,0,0) ${LABEL_R - 3.5}px)`
+                        : `radial-gradient(circle, rgba(0,0,0,0) ${LABEL_R - 6}px, ${alpha(accent, 0.9)} ${LABEL_R - 5.5}px, ${alpha(accent, 0.9)} ${LABEL_R - 4}px, rgba(0,0,0,0) ${LABEL_R - 3.5}px), ${PAPER}, ${mix(paper, BLACK, 0.04)}`,
                       boxShadow: "inset 0 0 0 1px rgba(0,0,0,.25)",
                       color: labelInk,
                       fontFamily: FONT,
@@ -1758,17 +1773,7 @@ export function Turntable({
                       overflow: "hidden",
                     }}
                   >
-                    {labelImage ? (
-                      /* The disc's poster, cut circular by the label itself
-                         (Task 23); it spins with the record like a real label. */
-                      <img
-                        src={labelImage}
-                        alt=""
-                        aria-hidden="true"
-                        draggable={false}
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-                      />
-                    ) : (
+                    {labelImage ? null : (
                     <>
                     <div style={{ ...ABS, left: 0, right: 0, top: 9, font: `900 9px/1 ${FONT}`, letterSpacing: "0.04em" }}>{brand}</div>
                     <div style={{ ...ABS, left: 0, right: 0, top: 20, font: `600 4.2px/1 ${FONT}`, letterSpacing: "0.3em", opacity: 0.7 }}>
