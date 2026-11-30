@@ -1069,13 +1069,13 @@ type Disc = {
 };
 /** The real song file behind each disc — exact durations from the files. */
 const DISC_AUDIO: Record<string, { audio: string; seconds: number; artist: string }> = {
-  "Diwanay Dil": { audio: "/songs/diwanay-dil.mp3", seconds: 284.784, artist: "Young Stunners ft. Sabaat Batin" },
-  "Sands of Time": { audio: "/songs/sands-of-time.mp3", seconds: 274.008, artist: "Jokhay ft. Shareh, JJ47 & Talha Anjum" },
-  Safarnama: { audio: "/songs/safarnama.mp3", seconds: 223.68, artist: "AUR" },
-  Alfaaz: { audio: "/songs/alfaaz.mp3", seconds: 185.064, artist: "Hamza Malik & Zain Zohaib" },
-  Tum: { audio: "/songs/tum.mp3", seconds: 258.769, artist: "Murtaza Qizilbash" },
-  "Chalo Door Kahin (Reprise)": { audio: "/songs/chalo-door-kahin-reprise.mp3", seconds: 99.216, artist: "Samar Jafri" },
-  "Time Out": { audio: "/songs/time-out.mp3", seconds: 230.4, artist: "Talhah Yunus ft. Hasan Raheem & Shareh" },
+  "Diwanay Dil": { audio: "/diwanay-dil.mp3", seconds: 284.784, artist: "Young Stunners ft. Sabaat Batin" },
+  "Sands of Time": { audio: "/sands-of-time.mp3", seconds: 274.008, artist: "Jokhay ft. Shareh, JJ47 & Talha Anjum" },
+  Safarnama: { audio: "/safarnama.mp3", seconds: 223.68, artist: "AUR" },
+  Alfaaz: { audio: "/alfaaz.mp3", seconds: 185.064, artist: "Hamza Malik & Zain Zohaib" },
+  Tum: { audio: "/tum.mp3", seconds: 258.769, artist: "Murtaza Qizilbash" },
+  "Chalo Door Kahin (Reprise)": { audio: "/chalo-door-kahin-reprise.mp3", seconds: 99.216, artist: "Samar Jafri" },
+  "Time Out": { audio: "/time-out.mp3", seconds: 230.4, artist: "Talhah Yunus ft. Hasan Raheem & Shareh" },
 };
 const DISCS: Disc[] = RECORDS.map((r) => {
   const audio = DISC_AUDIO[r.title];
@@ -1096,18 +1096,23 @@ function NowPlaying() {
   /* Sands of Time (index 1) is the disc the cascade opens on, so it is the disc
      on the player at first load too. */
   const [discId, setDiscId] = useState(DISCS[1].id);
+  /* A disc picked from the shelf starts playing by itself (autoPlay) —
+     the song must be audible within 2 seconds of loading it. Only the
+     first load (Sands of Time) waits for START. */
+  const [autoStart, setAutoStart] = useState(false);
   const disc = DISCS.find((d) => d.id === discId) ?? DISCS[0];
   return (
     <section id="now-playing" className="relative z-[45] bg-[#0C0C0C] px-6 py-24 text-[#D7E2EA]">
       <h2 className="hero-heading mb-4 text-center font-black uppercase" style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}>Now Playing</h2>
       <p className="mx-auto mb-10 max-w-xl text-center leading-relaxed opacity-75">
-        A real record player, in 3D. Pick a record from the shelf — it loads straight onto the player — then press START and the side spins. Drag the tonearm, ride the pitch, flip 33/45.
+        A real record player, in 3D. Pick a record from the shelf — it loads onto the player and starts playing. Drag the tonearm, ride the pitch, flip 33/45.
       </p>
       {/* The disc shelf lives ON the player: whichever disc is chosen here
-          loads onto the turntable below (onIndexChange), and clicking the
-          disc that's already chosen jumps down to the player (onSelect).
-          Autoplay is OFF here on purpose — otherwise the loaded record
-          would keep changing by itself while it plays. */}
+          loads onto the turntable below (onIndexChange) and starts playing
+          by itself within 2 seconds (autoPlay), and clicking the disc
+          that's already chosen jumps down to the player (onSelect). The
+          shelf itself never cycles on its own (autoplay 0) — otherwise
+          the loaded record would keep changing by itself while it plays. */}
       <DiscCascadeCarousel
         items={RECORDS}
         brand="side/b"
@@ -1122,7 +1127,10 @@ function NowPlaying() {
         hint="Drag · ← →"
         ariaLabel="Record catalogue"
         className="-mx-6"
-        onIndexChange={(i) => setDiscId(DISCS[i].id)}
+        onIndexChange={(i) => {
+          setAutoStart(true);
+          setDiscId(DISCS[i].id);
+        }}
         onSelect={() => document.querySelector("#turntable")?.scrollIntoView({ behavior: "smooth", block: "center" })}
       />
       <div id="turntable" className="mx-auto max-w-[820px]">
@@ -1146,6 +1154,7 @@ function NowPlaying() {
           showLid
           lidOpen
           autoReturn
+          autoPlay={autoStart}
           sound
           onPlayingChange={(playing) => notifyNowPlaying(playing)}
           className="keep-color"

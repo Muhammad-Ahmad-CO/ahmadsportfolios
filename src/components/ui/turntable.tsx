@@ -189,6 +189,7 @@ function thetaOfR(r: number) {
 }
 const TH_MIN = thetaOfR(R_LOCK - 1);
 const TH_LEAD = thetaOfR(R_LEAD - 0.5);
+const TH_MUSIC = thetaOfR(R_MUSIC); // first track starts (file discs cue straight here)
 const TH_REST = 50;
 const ALPHA_REST = PHI0 - TH_REST;
 const REST_POST = {
@@ -1290,10 +1291,10 @@ export function Turntable({
   });
 
   /* ------------------------------ actions ---------------------------- */
-  const moveArm = (to: number, delay: number, then?: () => void) => {
+  const moveArm = (to: number, delay: number, then?: () => void, fast = false) => {
     const s = st.current;
     const dist = Math.abs(to - s.theta);
-    const dur = reducedRef.current ? 0.05 : clamp(0.35 + dist * 0.028, 0.4, 1.3);
+    const dur = reducedRef.current ? 0.05 : fast ? 0.55 : clamp(0.35 + dist * 0.028, 0.4, 1.3);
     s.move = { from: s.theta, to, t0: nowS() + (reducedRef.current ? 0 : delay), dur, then };
     ensureLoop();
   };
@@ -1323,10 +1324,13 @@ export function Turntable({
     setMotor(true);
     // Start the real song inside this tap (see primeFileAudio).
     primeFileAudio();
-    // automatic: from the rest, cue up and drop into the lead-in
+    // automatic: from the rest, cue up and drop the needle. A file-backed
+    // disc cues straight to the first track (no 2.4s lead-in) so the song
+    // is audible within 2 seconds of START or of loading the disc.
     if (s.theta >= TH_REST - 1 && !s.dragging && !s.move) {
       lift();
-      moveArm(TH_LEAD, 0.38, () => lower());
+      if (live.current.tl.segs.some((sg) => sg.audioSrc)) moveArm(TH_MUSIC, 0, () => lower(), true);
+      else moveArm(TH_LEAD, 0.38, () => lower());
     }
   };
 
