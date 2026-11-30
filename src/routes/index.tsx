@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import { flushSync } from "react-dom";
 import { motion, useScroll, useTransform, useMotionValue, useSpring, useInView } from "framer-motion";
 
-import { ArrowUpRight, Mail, Home, Sparkles } from "lucide-react";
+import { ArrowUpRight, Mail, Home, Sparkles, Instagram } from "lucide-react";
 import portrait from "@/assets/portrait.png";
 import { PROJECTS } from "@/data/projects";
 import type { LookbookSheet } from "@/components/ui/frosted-folder-lookbook";
@@ -98,6 +98,7 @@ const EMAIL = "ahmadkaimkhani40@gmail.com";
 const EMAIL_URL = `mailto:${EMAIL}?subject=Project%20Inquiry`;
 const PHONE = "0314-1241710";
 const GITHUB = "https://github.com/Muhammad-Ahmad-CO";
+const INSTAGRAM = "https://www.instagram.com/ahmadkaimkhanii/";
 
 /* ---------------- Reusable ---------------- */
 function FadeIn({
@@ -982,6 +983,7 @@ function Footer() {
             emailUrl={EMAIL_URL}
             phone={PHONE}
             github={GITHUB}
+            instagram={INSTAGRAM}
           />
         </div>
       </div>
@@ -1205,6 +1207,9 @@ function Index() {
           </DockIcon>
           <DockIcon href={EMAIL_URL} label="Email">
             <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
+          </DockIcon>
+          <DockIcon href={INSTAGRAM} label="Instagram">
+            <Instagram className="h-4 w-4 sm:h-5 sm:w-5" />
           </DockIcon>
           <div className="mx-0.5 sm:mx-1 h-6 sm:h-8 w-px self-center bg-white/10" />
           <div className="self-center flex items-center gap-1.5">

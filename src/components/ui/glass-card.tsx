@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Mail, Phone, Github } from "lucide-react";
+import { Mail, Phone, Github, Instagram } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ContactForm from "./contact-form";
 
@@ -9,10 +9,11 @@ export interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
   emailUrl?: string;
   phone?: string;
   github?: string;
+  instagram?: string;
 }
 
 const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
-  ({ className, email, emailUrl, phone, github, ...props }, ref) => {
+  ({ className, email, emailUrl, phone, github, instagram, ...props }, ref) => {
     return (
       <div ref={ref} className={cn("glass-card-wrap", className)} {...props}>
         <style>{`
@@ -226,6 +227,11 @@ const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
                 {github && (
                   <a className="gc-icon" href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                     <Github className="h-4 w-4" />
+                  </a>
+                )}
+                {instagram && (
+                  <a className="gc-icon" href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram — @ahmadkaimkhanii">
+                    <Instagram className="h-4 w-4" />
                   </a>
                 )}
               </div>
