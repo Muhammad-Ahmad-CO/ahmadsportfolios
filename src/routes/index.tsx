@@ -1021,11 +1021,30 @@ function Testimonials() {
   );
 }
 
+/* ------------------------------ records (disc prompt) --------------------- */
+/* The Disc Cascade Carousel from the user's disc prompt: a record catalogue
+   told in discs. Demo data verbatim — 7 records with Unsplash label photos.
+   These ARE the player's discs: the cascade sits inside Now Playing and the
+   disc you pick there loads straight onto the turntable below (its photo
+   becomes the record's label, cut circular). A real disc prompt (poster +
+   song) joins this list — poster as `src`, song as the disc's tracks. */
+const recordPhoto = (id: string) =>
+  "https://images.unsplash.com/photo-" + id + "?q=80&w=600&h=600&auto=format&fit=crop&ixlib=rb-4.1.0";
+const RECORDS: DiscCascadeItem[] = [
+  { title: "Cable Car", src: recordPhoto("1774565784366-72db806a40f9"), credits: [{ label: "Side A", value: "Ascent" }, { label: "Year", value: "2018" }, { label: "Length", value: "41 min" }], reviews: [{ source: "Low Fidelity", quote: "Climbs and never stops" }, { source: "The Wax", quote: "A record for windows", stars: 4 }] },
+  { title: "Pale House", src: recordPhoto("1776031312164-f22c0edbdfb9"), labelStyle: "block", credits: [{ label: "Side A", value: "Rooms" }, { label: "Year", value: "2019" }, { label: "Length", value: "38 min" }], reviews: [{ source: "Groove Notes", quote: "Sunlit and spare" }, { source: "Low Fidelity", quote: "Every song a doorway" }] },
+  { title: "Cherry Season", src: recordPhoto("1777763517503-05d74f2e0008"), credits: [{ label: "Side A", value: "Blossom" }, { label: "Year", value: "2020" }, { label: "Length", value: "44 min" }], reviews: [{ source: "The Wax", quote: "Soft as April" }, { source: "Groove Notes", quote: "Pink noise, perfected" }] },
+  { title: "Bottle Shop", src: recordPhoto("1774651458632-17df84bad45e"), credits: [{ label: "Side A", value: "Last Call" }, { label: "Year", value: "2021" }, { label: "Length", value: "36 min" }], reviews: [{ source: "Low Fidelity", quote: "Fizzes from the first bar" }, { source: "The Wax", quote: "Bright, sweet, gone", stars: 4 }] },
+  { title: "Tree-Lined Road", src: recordPhoto("1778360508753-dcb2afbeadc2"), labelStyle: "block", credits: [{ label: "Side A", value: "Mile One" }, { label: "Year", value: "2022" }, { label: "Length", value: "52 min" }], reviews: [{ source: "Groove Notes", quote: "Made for the long way home" }, { source: "Low Fidelity", quote: "Shade and motion" }] },
+  { title: "Window Seat", src: recordPhoto("1777221895589-2f81579e0dca"), credits: [{ label: "Side A", value: "7A" }, { label: "Year", value: "2023" }, { label: "Length", value: "40 min" }], reviews: [{ source: "The Wax", quote: "The view does the talking" }, { source: "Groove Notes", quote: "Gentle velocity" }] },
+  { title: "Low Tide", src: recordPhoto("1777221895551-844a3c1243b3"), credits: [{ label: "Side A", value: "Gulls" }, { label: "Year", value: "2024" }, { label: "Length", value: "47 min" }], reviews: [{ source: "Low Fidelity", quote: "Salt air on tape" }, { source: "The Wax", quote: "Wide open, wind-blown" }] },
+];
+
 /* ------------------------------ discs (Task 23) --------------------------- */
-/* One entry per record on the player. A disc carries its look (label colour,
-   poster image, artist) and its own tracks — swapping the disc swaps the
-   music too. New discs arrive as entries here, from the user's prompts;
-   the poster file goes in src/assets/ and its import becomes labelImage. */
+/* One entry per record on the player, derived from RECORDS above: the disc's
+   look is its photo (labelImage — the poster, cut circular by the label) and
+   its name is the record title. `tracks` is empty for now, so every disc
+   plays the default lo-fi side until the user sends that disc's song. */
 type Disc = {
   id: string;
   name: string;
@@ -1035,47 +1054,49 @@ type Disc = {
   labelImage?: string;
   tracks?: DiscTrack[];
 };
-const DISCS: Disc[] = [
-  {
-    id: "ahmed-lofi",
-    name: "AHMED · Lo-Fi Side",
-    artist: "Velvet Rooms",
-    labelColor: "#EFE6D2",
-    recordColor: "#111113",
-  },
-];
+const DISCS: Disc[] = RECORDS.map((r) => ({
+  id: r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  name: r.title,
+  artist: r.title,
+  labelColor: "#EFE6D2",
+  recordColor: "#111113",
+  labelImage: r.src,
+}));
 
 function NowPlaying() {
-  const [discId, setDiscId] = useState(DISCS[0].id);
+  /* Pale House (index 1) is the disc the cascade opens on, so it is the disc
+     on the player at first load too. */
+  const [discId, setDiscId] = useState(DISCS[1].id);
   const disc = DISCS.find((d) => d.id === discId) ?? DISCS[0];
   return (
     <section id="now-playing" className="relative z-[45] bg-[#0C0C0C] px-6 py-24 text-[#D7E2EA]">
       <h2 className="hero-heading mb-4 text-center font-black uppercase" style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}>Now Playing</h2>
       <p className="mx-auto mb-10 max-w-xl text-center leading-relaxed opacity-75">
-        A real record player, in 3D. Pick a record, press START and the side spins — drag the tonearm, ride the pitch, flip 33/45.
+        A real record player, in 3D. Pick a record from the shelf — it loads straight onto the player — then press START and the side spins. Drag the tonearm, ride the pitch, flip 33/45.
       </p>
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-3" role="group" aria-label="Choose a record">
-        {DISCS.map((d) => {
-          const active = d.id === discId;
-          return (
-            <button
-              key={d.id}
-              type="button"
-              onClick={() => setDiscId(d.id)}
-              aria-pressed={active}
-              className={`flex items-center gap-2.5 rounded-full border px-3 py-2 text-sm font-semibold transition-colors ${active ? "border-[#62c8d4] bg-[#62c8d4]/15 text-[#D7E2EA]" : "border-white/15 bg-white/5 text-[#D7E2EA]/70 hover:bg-white/10 hover:text-[#D7E2EA]"}`}
-            >
-              <span
-                aria-hidden="true"
-                className="inline-block h-6 w-6 shrink-0 rounded-full border border-white/20"
-                style={{ background: `radial-gradient(circle at 50% 50%, ${d.labelColor} 0 26%, ${d.recordColor} 27% 100%)` }}
-              />
-              {d.name}
-            </button>
-          );
-        })}
-      </div>
-      <div className="mx-auto max-w-[820px]">
+      {/* The disc shelf lives ON the player: whichever disc is chosen here
+          loads onto the turntable below (onIndexChange), and clicking the
+          disc that's already chosen jumps down to the player (onSelect).
+          Autoplay is OFF here on purpose — otherwise the loaded record
+          would keep changing by itself while it plays. */}
+      <DiscCascadeCarousel
+        items={RECORDS}
+        brand="side/b"
+        nav={[{ label: "Records" }, { label: "Sessions" }]}
+        indexLabel="Catalogue"
+        defaultIndex={1}
+        loop
+        autoplay={0}
+        background="radial-gradient(120% 90% at 50% 40%, #1d1d21, #0b0b0d)"
+        color="#ecebe7"
+        fontHref="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;800&family=Oswald:wght@600;700&display=swap"
+        hint="Drag · ← →"
+        ariaLabel="Record catalogue"
+        className="-mx-6"
+        onIndexChange={(i) => setDiscId(DISCS[i].id)}
+        onSelect={() => document.querySelector("#turntable")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+      />
+      <div id="turntable" className="mx-auto max-w-[820px]">
         <Turntable
           key={disc.id}
           brandName="AHMED"
@@ -1098,45 +1119,6 @@ function NowPlaying() {
           className="keep-color"
         />
       </div>
-    </section>
-  );
-}
-
-/* ------------------------------ records (disc prompt) --------------------- */
-/* The Disc Cascade Carousel from the user's disc prompt: a record catalogue
-   told in discs. Demo data verbatim — 7 records with Unsplash label photos,
-   dark stage, looping autoplay. When he sends a real disc prompt (poster +
-   song), that disc joins this catalogue (poster as `src`) and the turntable's
-   DISCS above. */
-const recordPhoto = (id: string) =>
-  "https://images.unsplash.com/photo-" + id + "?q=80&w=600&h=600&auto=format&fit=crop&ixlib=rb-4.1.0";
-const RECORDS: DiscCascadeItem[] = [
-  { title: "Cable Car", src: recordPhoto("1774565784366-72db806a40f9"), credits: [{ label: "Side A", value: "Ascent" }, { label: "Year", value: "2018" }, { label: "Length", value: "41 min" }], reviews: [{ source: "Low Fidelity", quote: "Climbs and never stops" }, { source: "The Wax", quote: "A record for windows", stars: 4 }] },
-  { title: "Pale House", src: recordPhoto("1776031312164-f22c0edbdfb9"), labelStyle: "block", credits: [{ label: "Side A", value: "Rooms" }, { label: "Year", value: "2019" }, { label: "Length", value: "38 min" }], reviews: [{ source: "Groove Notes", quote: "Sunlit and spare" }, { source: "Low Fidelity", quote: "Every song a doorway" }] },
-  { title: "Cherry Season", src: recordPhoto("1777763517503-05d74f2e0008"), credits: [{ label: "Side A", value: "Blossom" }, { label: "Year", value: "2020" }, { label: "Length", value: "44 min" }], reviews: [{ source: "The Wax", quote: "Soft as April" }, { source: "Groove Notes", quote: "Pink noise, perfected" }] },
-  { title: "Bottle Shop", src: recordPhoto("1774651458632-17df84bad45e"), credits: [{ label: "Side A", value: "Last Call" }, { label: "Year", value: "2021" }, { label: "Length", value: "36 min" }], reviews: [{ source: "Low Fidelity", quote: "Fizzes from the first bar" }, { source: "The Wax", quote: "Bright, sweet, gone", stars: 4 }] },
-  { title: "Tree-Lined Road", src: recordPhoto("1778360508753-dcb2afbeadc2"), labelStyle: "block", credits: [{ label: "Side A", value: "Mile One" }, { label: "Year", value: "2022" }, { label: "Length", value: "52 min" }], reviews: [{ source: "Groove Notes", quote: "Made for the long way home" }, { source: "Low Fidelity", quote: "Shade and motion" }] },
-  { title: "Window Seat", src: recordPhoto("1777221895589-2f81579e0dca"), credits: [{ label: "Side A", value: "7A" }, { label: "Year", value: "2023" }, { label: "Length", value: "40 min" }], reviews: [{ source: "The Wax", quote: "The view does the talking" }, { source: "Groove Notes", quote: "Gentle velocity" }] },
-  { title: "Low Tide", src: recordPhoto("1777221895551-844a3c1243b3"), credits: [{ label: "Side A", value: "Gulls" }, { label: "Year", value: "2024" }, { label: "Length", value: "47 min" }], reviews: [{ source: "Low Fidelity", quote: "Salt air on tape" }, { source: "The Wax", quote: "Wide open, wind-blown" }] },
-];
-
-function Records() {
-  return (
-    <section id="records" aria-label="Record catalogue">
-      <DiscCascadeCarousel
-        items={RECORDS}
-        brand="side/b"
-        nav={[{ label: "Records" }, { label: "Sessions" }]}
-        indexLabel="Catalogue"
-        defaultIndex={1}
-        loop
-        autoplay={3600}
-        background="radial-gradient(120% 90% at 50% 40%, #1d1d21, #0b0b0d)"
-        color="#ecebe7"
-        fontHref="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;800&family=Oswald:wght@600;700&display=swap"
-        hint="Drag · ← →"
-        ariaLabel="Record catalogue"
-      />
     </section>
   );
 }
@@ -1291,7 +1273,6 @@ function Index() {
           inside the wrapper: that stacking context would cap it at z-10. */}
       <NowPlaying />
       <div className="relative z-10">
-        <Records />
         <Testimonials />
         <Faq />
         <Footer />
