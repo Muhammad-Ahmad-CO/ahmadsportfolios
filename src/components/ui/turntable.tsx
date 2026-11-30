@@ -12,6 +12,17 @@ import * as React from "react";
 /*  record wind down. The clear dust cover opens and closes.                   */
 /* -------------------------------------------------------------------------- */
 
+/** One track on a swappable disc (Task 23). `chords`/`bass` are optional:
+    a track without them plays the default lo-fi progression of its style. */
+export interface DiscTrack {
+  title: string;
+  bpm: number;
+  style?: 0 | 1 | 2;
+  chords?: number[][];
+  bass?: number[];
+  scale?: number[];
+}
+
 export interface TurntableProps {
   /** Wooden base (sides and front). */
   plinthColor?: string;
@@ -23,6 +34,9 @@ export interface TurntableProps {
   recordColor?: string;
   /** Record label paper. */
   labelColor?: string;
+  /** Poster image fixed on the record's centre label, cut circular by the
+      label itself (Task 23: the user sends one poster per disc). */
+  labelImage?: string;
   /** Tonearm metal. */
   armColor?: string;
   /** Lights, strobe and cartridge. */
@@ -41,6 +55,9 @@ export interface TurntableProps {
   trackTitle?: string;
   /** Tempo of the first track. */
   bpm?: number;
+  /** The disc's own tracks (Task 23). When set (1–3 tracks), they replace
+      the default three-song side, so changing the disc changes the music. */
+  tracks?: DiscTrack[];
   /** Platter speed: 33 or 45 rpm. */
   speed?: number;
   /** Rendered width in px (the turntable scales to fit smaller screens). */
@@ -577,6 +594,7 @@ export function Turntable({
   platterColor = "#C9CCD2",
   recordColor = "#111113",
   labelColor = "#EFE6D2",
+  labelImage,
   armColor = "#D9DBDF",
   accentColor = "#E8692C",
   lidColor = "#B8C7D1",
@@ -586,6 +604,7 @@ export function Turntable({
   artistName = "Velvet Rooms",
   trackTitle = "Slow Sunday",
   bpm = 86,
+  tracks,
   speed = 33,
   size = 780,
   showLid = true,
@@ -621,8 +640,40 @@ export function Turntable({
   const model = (modelName || "").slice(0, 14);
 
   /* ------------------------------ record ----------------------------- */
-  const songs: Song[] = React.useMemo(
-    () => [
+  /* A disc's own tracks replace the default side (Task 23); without them
+     the original three-song side plays exactly as before. */
+  const DEFAULT_PROGRESSIONS: Record<0 | 1 | 2, { chords: number[][]; bass: number[]; scale?: number[] }> = {
+    0: {
+      chords: [[53, 57, 60, 64], [53, 59, 64, 69], [52, 55, 59, 62], [55, 61, 65, 69]],
+      bass: [38, 43, 36, 45],
+    },
+    1: {
+      chords: [[57, 60, 64, 67], [55, 59, 62, 64], [53, 57, 60, 64], [52, 55, 59, 62]],
+      bass: [41, 40, 38, 36],
+    },
+    2: {
+      chords: [[55, 58, 62, 65], [55, 58, 62, 63], [55, 60, 63, 67], [56, 60, 63, 65]],
+      bass: [39, 36, 44, 46],
+      scale: [63, 65, 67, 70, 72, 75, 77],
+    },
+  };
+  const songs: Song[] = React.useMemo(() => {
+    if (tracks && tracks.length > 0) {
+      return tracks.slice(0, 3).map((t) => {
+        const style = t.style ?? 0;
+        const fallback = DEFAULT_PROGRESSIONS[style];
+        return {
+          title: (t.title || "Untitled").slice(0, 32),
+          bpm: clamp(t.bpm, 60, 160),
+          bars: 20,
+          style,
+          chords: t.chords && t.chords.length > 0 ? t.chords : fallback.chords,
+          bass: t.bass && t.bass.length > 0 ? t.bass : fallback.bass,
+          scale: t.scale ?? fallback.scale,
+        } satisfies Song;
+      });
+    }
+    return [
       {
         title: (trackTitle || "Untitled").slice(0, 32),
         bpm: clamp(bpm, 60, 160),
@@ -663,9 +714,9 @@ export function Turntable({
         bass: [39, 36, 44, 46],
         scale: [63, 65, 67, 70, 72, 75, 77],
       },
-    ],
-    [trackTitle, bpm]
-  );
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trackTitle, bpm, tracks]);
   const tl = React.useMemo(() => buildTimeline(songs), [songs]);
   const gapRadii = tl.segs.slice(1).map((sg) => rOfTau(tl, sg.start - GAP / 2));
 
@@ -1707,6 +1758,18 @@ export function Turntable({
                       overflow: "hidden",
                     }}
                   >
+                    {labelImage ? (
+                      /* The disc's poster, cut circular by the label itself
+                         (Task 23); it spins with the record like a real label. */
+                      <img
+                        src={labelImage}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                      />
+                    ) : (
+                    <>
                     <div style={{ ...ABS, left: 0, right: 0, top: 9, font: `900 9px/1 ${FONT}`, letterSpacing: "0.04em" }}>{brand}</div>
                     <div style={{ ...ABS, left: 0, right: 0, top: 20, font: `600 4.2px/1 ${FONT}`, letterSpacing: "0.3em", opacity: 0.7 }}>
                       HIGH FIDELITY
@@ -1736,6 +1799,8 @@ export function Turntable({
                         </div>
                       ))}
                     </div>
+                    </>
+                    )}
                   </div>
                 </div>
               </div>
