@@ -46,6 +46,7 @@ import KeycapOrb, { type Keycap } from "@/components/ui/keycap-orb";
 import { ParticleText } from "@/components/ui/particle-text";
 import { ThemeSwitch, type ThemeMode } from "@/components/ui/theme-switch";
 import { FaqBuildOverlay } from "@/components/ui/faq-build-animation";
+import { Turntable } from "@/components/ui/turntable";
 
 const FloatingStar = lazy(() => import("@/components/floating-star"));
 const FrostedFolderLookbook = lazy(() => import("@/components/ui/frosted-folder-lookbook"));
@@ -973,6 +974,31 @@ function Testimonials() {
   );
 }
 
+function NowPlaying() {
+  return (
+    <section id="now-playing" className="relative bg-[#0C0C0C] px-6 py-24 text-[#D7E2EA]">
+      <h2 className="hero-heading mb-4 text-center font-black uppercase" style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}>Now Playing</h2>
+      <p className="mx-auto mb-10 max-w-xl text-center leading-relaxed opacity-75">
+        A real record player, in 3D. Press START and the lo-fi side spins — drag the tonearm, ride the pitch, flip 33/45.
+      </p>
+      <div className="mx-auto max-w-[820px]">
+        <Turntable
+          brandName="AHMED"
+          modelName="TT-1"
+          accentColor="#62c8d4"
+          backgroundColor="transparent"
+          size={720}
+          showLid
+          lidOpen
+          autoReturn
+          sound
+          className="keep-color"
+        />
+      </div>
+    </section>
+  );
+}
+
 function Faq() {
   return (
     <section id="faq" className="relative bg-[#0C0C0C] px-6 py-24 text-[#D7E2EA]">
@@ -1116,6 +1142,7 @@ function Index() {
         <About />
         <Services />
         <Projects />
+        <NowPlaying />
         <Testimonials />
         <Faq />
         <Footer />
