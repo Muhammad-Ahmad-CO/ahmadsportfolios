@@ -916,6 +916,11 @@ export function Turntable({
 
   // Real song file for a file-backed disc (one element per disc mount).
   const fileAudio = React.useRef<{ el: HTMLAudioElement; src: MediaElementAudioSourceNode } | null>(null);
+  // Last play() rejection (e.g. "NotAllowedError") — surfaced via
+  // data-play-err so a check can see WHY the song is silent.
+  const playErr = React.useRef("");
+  // Last audio state written to the DOM (avoids rewriting attributes).
+  const audioDbg = React.useRef({ audio: "", ctx: "", err: "" });
 
   /* ------------------------------ audio ------------------------------ */
   const ensureAudio = React.useCallback(() => {
@@ -977,6 +982,27 @@ export function Turntable({
       }
     } catch {
       /* audio is optional */
+    }
+  }, []);
+
+  // Start the real song inside a user gesture. Browsers only allow
+  // play() with sound for ~5s after a tap; the animation loop reaches
+  // the song ~4s after START (motor spin-up + arm move + lead-in), so
+  // a play() from the loop lands outside that window, is rejected, and
+  // the disc spins in silence. Priming here is inaudible: the needle
+  // gain is 0 until the needle drops, and the loop keeps the element
+  // muted until it is in sync at the song start.
+  const primeFileAudio = React.useCallback(() => {
+    const fa = fileAudio.current;
+    if (fa && fa.el.paused) {
+      void fa.el
+        .play()
+        .then(() => {
+          playErr.current = "";
+        })
+        .catch((e) => {
+          playErr.current = (e as Error)?.name ?? "error";
+        });
     }
   }, []);
 
@@ -1189,6 +1215,10 @@ export function Turntable({
     }
 
     // File-backed disc: keep the real song in step with the stylus.
+    // Playback is started inside the START gesture (primeFileAudio);
+    // this loop never calls play() — a play() from here lands outside
+    // the browser's user-activation window and is rejected silently,
+    // which is why the disc spun with no song.
     const fa = fileAudio.current;
     if (fa) {
       const seg = L.tl.segs.find((sg) => sg.audioSrc);
@@ -1204,10 +1234,40 @@ export function Turntable({
               /* seek failed; playback continues from its current position */
             }
           }
-          if (fa.el.paused) void fa.el.play().catch(() => {});
-        } else if (!fa.el.paused) {
+        } else if (!fa.el.paused && (!s.motorOn || s.tau >= L.tl.musicEnd - 1.5)) {
           fa.el.pause();
         }
+        // Audible only once the song has started and the position is in
+        // sync; silent (but still playing) through the lead-in, so the
+        // song starts cleanly from 0 with no jump or stutter.
+        const inSync = fa.el.readyState >= 1 && Math.abs(fa.el.currentTime - target) <= 0.35;
+        fa.el.volume = p && s.tau >= seg.start && inSync ? 1 : 0;
+      }
+    }
+
+    // Surface the real audio state in the DOM so a check can tell a
+    // spinning disc with no song apart from one that is actually playing.
+    const dbgRoot = rootRef.current;
+    if (dbgRoot) {
+      const ctxState = audio.current ? audio.current.ctx.state : "none";
+      const f = fileAudio.current;
+      const audioState = !f
+        ? "none"
+        : f.el.paused
+          ? `paused@${f.el.currentTime.toFixed(1)}`
+          : `playing@${f.el.currentTime.toFixed(1)}`;
+      const d = audioDbg.current;
+      if (d.ctx !== ctxState) {
+        d.ctx = ctxState;
+        dbgRoot.setAttribute("data-ctx", ctxState);
+      }
+      if (d.audio !== audioState) {
+        d.audio = audioState;
+        dbgRoot.setAttribute("data-audio", audioState);
+      }
+      if (d.err !== playErr.current) {
+        d.err = playErr.current;
+        dbgRoot.setAttribute("data-play-err", playErr.current);
       }
     }
 
@@ -1261,6 +1321,8 @@ export function Turntable({
       return;
     }
     setMotor(true);
+    // Start the real song inside this tap (see primeFileAudio).
+    primeFileAudio();
     // automatic: from the rest, cue up and drop into the lead-in
     if (s.theta >= TH_REST - 1 && !s.dragging && !s.move) {
       lift();
@@ -1556,11 +1618,17 @@ export function Turntable({
       ref={rootRef}
       data-playing={playing ? "true" : "false"}
       data-motor={motorOn ? "on" : "off"}
+      data-audio="none"
+      data-ctx="none"
+      data-play-err=""
       className={["relative w-full overflow-hidden text-foreground", backgroundColor ? "" : "bg-background", className]
         .filter(Boolean)
         .join(" ")}
       onPointerDownCapture={() => {
-        if (st.current.motorOn) ensureAudio();
+        if (st.current.motorOn) {
+          ensureAudio();
+          primeFileAudio();
+        }
       }}
       style={{
         background: backgroundColor || undefined,
