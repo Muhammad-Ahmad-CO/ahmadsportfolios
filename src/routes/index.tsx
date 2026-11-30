@@ -22,6 +22,13 @@ import curaS4 from "@/assets/cura-s4.jpg";
 import maisonS4 from "@/assets/maison-s4.jpg";
 import verdantS4 from "@/assets/verdant-s4.jpg";
 import alfjrS4 from "@/assets/alfjr-s4.jpg";
+import diwanayDilPoster from "@/assets/diwanay-dil-poster.jpg";
+import sandsOfTimePoster from "@/assets/sands-of-time-poster.jpg";
+import safarnamaPoster from "@/assets/safarnama-poster.jpg";
+import alfaazPoster from "@/assets/alfaaz-poster.jpg";
+import tumPoster from "@/assets/tum-poster.jpg";
+import chaloDoorKahinPoster from "@/assets/chalo-door-kahin-poster.jpg";
+import timeOutPoster from "@/assets/time-out-poster.jpg";
 
 import { CrowdCanvas } from "@/components/CrowdCanvas";
 import { BlastPortrait } from "@/components/ui/blast-portrait";
@@ -1023,29 +1030,30 @@ function Testimonials() {
 
 /* ------------------------------ records (disc prompt) --------------------- */
 /* The Disc Cascade Carousel from the user's disc prompt: a record catalogue
-   told in discs. Demo data verbatim — 7 records with Unsplash label photos.
+   told in discs. The 7 demo records are gone — these are the user's 7 real
+   songs, in the order he sent them. Each record's poster is its `src` (the
+   cover cut circular on the disc), its credits carry the real song facts
+   (Side A = song name, Year = release year, Length = real length), and its
+   reviews are SONG (the song's name) and ARTIST (who sang / composed it).
    These ARE the player's discs: the cascade sits inside Now Playing and the
-   disc you pick there loads straight onto the turntable below (its photo
-   becomes the record's label, cut circular). A real disc prompt (poster +
-   song) joins this list — poster as `src`, song as the disc's tracks. */
-const recordPhoto = (id: string) =>
-  "https://images.unsplash.com/photo-" + id + "?q=80&w=600&h=600&auto=format&fit=crop&ixlib=rb-4.1.0";
+   disc you pick there loads straight onto the turntable below, and the song
+   file behind it (DISC_AUDIO) plays. */
 const RECORDS: DiscCascadeItem[] = [
-  { title: "Cable Car", src: recordPhoto("1774565784366-72db806a40f9"), credits: [{ label: "Side A", value: "Ascent" }, { label: "Year", value: "2018" }, { label: "Length", value: "41 min" }], reviews: [{ source: "Low Fidelity", quote: "Climbs and never stops" }, { source: "The Wax", quote: "A record for windows", stars: 4 }] },
-  { title: "Pale House", src: recordPhoto("1776031312164-f22c0edbdfb9"), labelStyle: "block", credits: [{ label: "Side A", value: "Rooms" }, { label: "Year", value: "2019" }, { label: "Length", value: "38 min" }], reviews: [{ source: "Groove Notes", quote: "Sunlit and spare" }, { source: "Low Fidelity", quote: "Every song a doorway" }] },
-  { title: "Cherry Season", src: recordPhoto("1777763517503-05d74f2e0008"), credits: [{ label: "Side A", value: "Blossom" }, { label: "Year", value: "2020" }, { label: "Length", value: "44 min" }], reviews: [{ source: "The Wax", quote: "Soft as April" }, { source: "Groove Notes", quote: "Pink noise, perfected" }] },
-  { title: "Bottle Shop", src: recordPhoto("1774651458632-17df84bad45e"), credits: [{ label: "Side A", value: "Last Call" }, { label: "Year", value: "2021" }, { label: "Length", value: "36 min" }], reviews: [{ source: "Low Fidelity", quote: "Fizzes from the first bar" }, { source: "The Wax", quote: "Bright, sweet, gone", stars: 4 }] },
-  { title: "Tree-Lined Road", src: recordPhoto("1778360508753-dcb2afbeadc2"), labelStyle: "block", credits: [{ label: "Side A", value: "Mile One" }, { label: "Year", value: "2022" }, { label: "Length", value: "52 min" }], reviews: [{ source: "Groove Notes", quote: "Made for the long way home" }, { source: "Low Fidelity", quote: "Shade and motion" }] },
-  { title: "Window Seat", src: recordPhoto("1777221895589-2f81579e0dca"), credits: [{ label: "Side A", value: "7A" }, { label: "Year", value: "2023" }, { label: "Length", value: "40 min" }], reviews: [{ source: "The Wax", quote: "The view does the talking" }, { source: "Groove Notes", quote: "Gentle velocity" }] },
-  { title: "Low Tide", src: recordPhoto("1777221895551-844a3c1243b3"), credits: [{ label: "Side A", value: "Gulls" }, { label: "Year", value: "2024" }, { label: "Length", value: "47 min" }], reviews: [{ source: "Low Fidelity", quote: "Salt air on tape" }, { source: "The Wax", quote: "Wide open, wind-blown" }] },
+  { title: "Diwanay Dil", src: diwanayDilPoster, credits: [{ label: "Side A", value: "Diwanay Dil" }, { label: "Year", value: "2026" }, { label: "Length", value: "4:45" }], reviews: [{ source: "Song", quote: "Diwanay Dil" }, { source: "Artist", quote: "Young Stunners & Sabaat Batin · Prod. Jokhay" }] },
+  { title: "Sands of Time", src: sandsOfTimePoster, credits: [{ label: "Side A", value: "Sands of Time" }, { label: "Year", value: "2026" }, { label: "Length", value: "4:34" }], reviews: [{ source: "Song", quote: "Sands of Time" }, { source: "Artist", quote: "Jokhay, Shareh, JJ47 & Talha Anjum" }] },
+  { title: "Safarnama", src: safarnamaPoster, credits: [{ label: "Side A", value: "Safarnama" }, { label: "Year", value: "2026" }, { label: "Length", value: "3:43" }], reviews: [{ source: "Song", quote: "Safarnama" }, { source: "Artist", quote: "AUR · Music: Raffey Anwar" }] },
+  { title: "Alfaaz", src: alfaazPoster, credits: [{ label: "Side A", value: "Alfaaz" }, { label: "Year", value: "2026" }, { label: "Length", value: "3:04" }], reviews: [{ source: "Song", quote: "Alfaaz" }, { source: "Artist", quote: "Hamza Malik & Zain Zohaib" }] },
+  { title: "Tum", src: tumPoster, credits: [{ label: "Side A", value: "Tum" }, { label: "Year", value: "2025" }, { label: "Length", value: "4:19" }], reviews: [{ source: "Song", quote: "Tum" }, { source: "Artist", quote: "Murtaza Qizilbash" }] },
+  { title: "Chalo Door Kahin (Reprise)", src: chaloDoorKahinPoster, labelStyle: "block", credits: [{ label: "Side A", value: "Chalo Door Kahin (Reprise)" }, { label: "Year", value: "2026" }, { label: "Length", value: "1:39" }], reviews: [{ source: "Song", quote: "Chalo Door Kahin (Reprise)" }, { source: "Artist", quote: "Samar Jafri" }] },
+  { title: "Time Out", src: timeOutPoster, credits: [{ label: "Side A", value: "Time Out" }, { label: "Year", value: "2026" }, { label: "Length", value: "3:50" }], reviews: [{ source: "Song", quote: "Time Out" }, { source: "Artist", quote: "Talhah Yunus, Hasan Raheem & Shareh · Prod. Umair" }] },
 ];
 
 /* ------------------------------ discs (Task 23) --------------------------- */
 /* One entry per record on the player, derived from RECORDS above: the disc's
    look is its photo (labelImage — the poster, printed across the whole
    record face as a picture disc, Task 24 fix) and its name is the record
-   title. `tracks` is empty for now, so every disc plays the default lo-fi
-   side until the user sends that disc's song. */
+   title. `tracks` carries the disc's real song file (DISC_AUDIO), so the
+   side plays the actual song instead of the synth lo-fi. */
 type Disc = {
   id: string;
   name: string;
@@ -1059,19 +1067,33 @@ type Disc = {
   /** How the title prints on the picture disc — same as the cascade. */
   labelStyle?: "arc" | "block";
 };
-const DISCS: Disc[] = RECORDS.map((r) => ({
-  id: r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-  name: r.title,
-  artist: r.title,
-  labelColor: "#EFE6D2",
-  recordColor: "#111113",
-  labelImage: r.src,
-  fine: (r.credits ?? []).map((c) => c.label + " " + (Array.isArray(c.value) ? c.value.join(", ") : c.value)).join("  ·  "),
-  labelStyle: r.labelStyle ?? "arc",
-}));
+/** The real song file behind each disc — exact durations from the files. */
+const DISC_AUDIO: Record<string, { audio: string; seconds: number; artist: string }> = {
+  "Diwanay Dil": { audio: "/songs/diwanay-dil.mp3", seconds: 284.784, artist: "Young Stunners ft. Sabaat Batin" },
+  "Sands of Time": { audio: "/songs/sands-of-time.mp3", seconds: 274.008, artist: "Jokhay ft. Shareh, JJ47 & Talha Anjum" },
+  Safarnama: { audio: "/songs/safarnama.mp3", seconds: 223.68, artist: "AUR" },
+  Alfaaz: { audio: "/songs/alfaaz.mp3", seconds: 185.064, artist: "Hamza Malik & Zain Zohaib" },
+  Tum: { audio: "/songs/tum.mp3", seconds: 258.769, artist: "Murtaza Qizilbash" },
+  "Chalo Door Kahin (Reprise)": { audio: "/songs/chalo-door-kahin-reprise.mp3", seconds: 99.216, artist: "Samar Jafri" },
+  "Time Out": { audio: "/songs/time-out.mp3", seconds: 230.4, artist: "Talhah Yunus ft. Hasan Raheem & Shareh" },
+};
+const DISCS: Disc[] = RECORDS.map((r) => {
+  const audio = DISC_AUDIO[r.title];
+  return {
+    id: r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    name: r.title,
+    artist: audio?.artist ?? r.title,
+    labelColor: "#EFE6D2",
+    recordColor: "#111113",
+    labelImage: r.src,
+    tracks: audio ? [{ title: r.title, bpm: 120, audioSrc: audio.audio, duration: audio.seconds }] : undefined,
+    fine: (r.credits ?? []).map((c) => c.label + " " + (Array.isArray(c.value) ? c.value.join(", ") : c.value)).join("  ·  "),
+    labelStyle: r.labelStyle ?? "arc",
+  };
+});
 
 function NowPlaying() {
-  /* Pale House (index 1) is the disc the cascade opens on, so it is the disc
+  /* Sands of Time (index 1) is the disc the cascade opens on, so it is the disc
      on the player at first load too. */
   const [discId, setDiscId] = useState(DISCS[1].id);
   const disc = DISCS.find((d) => d.id === discId) ?? DISCS[0];

@@ -21,6 +21,10 @@ export interface DiscTrack {
   chords?: number[][];
   bass?: number[];
   scale?: number[];
+  /** Real audio file for this track (same-origin URL). With duration set, the track plays the file instead of the synth. */
+  audioSrc?: string;
+  /** File length in seconds (exact). Required with audioSrc. */
+  duration?: number;
 }
 
 export interface TurntableProps {
@@ -217,16 +221,19 @@ const GAP = 2.6;
 const T_RUNOUT = 3.2;
 const REV_S = 1.8; // one revolution at 33⅓, in record seconds
 
-type Song = { title: string; bpm: number; bars: number; style: 0 | 1 | 2; chords: number[][]; bass: number[]; scale?: number[] };
+type Song = { title: string; bpm: number; bars: number; style: 0 | 1 | 2; chords: number[][]; bass: number[]; scale?: number[]; seconds?: number; audioSrc?: string };
 type Seg = Song & { start: number; end: number; sx: number; steps: number };
 type Timeline = { segs: Seg[]; musicEnd: number; end: number };
 
 function buildTimeline(songs: Song[]): Timeline {
   let t = T_LEAD;
   const segs = songs.map((s, i) => {
-    const sx = 60 / s.bpm / 4;
-    const steps = s.bars * 16;
-    const seg: Seg = { ...s, start: t, end: t + steps * sx, sx, steps };
+    // A file-backed song plays its real audio: its length is the file's
+    // duration (steps 0 so the synth scheduler never fires for it).
+    const sx = s.seconds ? 1 : 60 / s.bpm / 4;
+    const steps = s.seconds ? 0 : s.bars * 16;
+    const dur = s.seconds ?? steps * sx;
+    const seg: Seg = { ...s, start: t, end: t + dur, sx, steps };
     t = seg.end + (i < songs.length - 1 ? GAP : 0);
     return seg;
   });
@@ -773,6 +780,18 @@ export function Turntable({
   const songs: Song[] = React.useMemo(() => {
     if (tracks && tracks.length > 0) {
       return tracks.slice(0, 3).map((t) => {
+        if (t.audioSrc && t.duration) {
+          return {
+            title: (t.title || "Untitled").slice(0, 32),
+            bpm: 120, // unused for file-backed tracks
+            bars: 1,
+            style: 0,
+            chords: [],
+            bass: [],
+            seconds: t.duration,
+            audioSrc: t.audioSrc,
+          } satisfies Song;
+        }
         const style = t.style ?? 0;
         const fallback = DEFAULT_PROGRESSIONS[style];
         return {
@@ -895,6 +914,9 @@ export function Turntable({
     active: { n: Src; end: number }[];
   } | null>(null);
 
+  // Real song file for a file-backed disc (one element per disc mount).
+  const fileAudio = React.useRef<{ el: HTMLAudioElement; src: MediaElementAudioSourceNode } | null>(null);
+
   /* ------------------------------ audio ------------------------------ */
   const ensureAudio = React.useCallback(() => {
     if (!live.current.sound || typeof window === "undefined") return;
@@ -942,6 +964,17 @@ export function Turntable({
         audio.current = { ctx, noise, bus, tone, needle, hiss, master, active: [] };
       }
       if (audio.current.ctx.state === "suspended") void audio.current.ctx.resume();
+      // File-backed disc: route the real song through the same warm
+      // tone/needle/master chain as the synth, so it fades with the needle.
+      const fileSrc = live.current.tl.segs.find((sg) => sg.audioSrc)?.audioSrc;
+      if (fileSrc && !fileAudio.current && audio.current) {
+        const el = new Audio(fileSrc);
+        el.preload = "auto";
+        el.loop = false;
+        const src = audio.current.ctx.createMediaElementSource(el);
+        src.connect(audio.current.bus);
+        fileAudio.current = { el, src };
+      }
     } catch {
       /* audio is optional */
     }
@@ -1153,6 +1186,29 @@ export function Turntable({
       s.playing = p;
       setPlaying(p);
       L.onPlayingChange?.(p);
+    }
+
+    // File-backed disc: keep the real song in step with the stylus.
+    const fa = fileAudio.current;
+    if (fa) {
+      const seg = L.tl.segs.find((sg) => sg.audioSrc);
+      if (seg?.seconds) {
+        const target = clamp(s.tau - seg.start, 0, seg.seconds);
+        const rate = s.m * ratio;
+        if (rate > 0.05 && fa.el.playbackRate !== rate) fa.el.playbackRate = rate;
+        if (p && s.tau >= seg.start) {
+          if (fa.el.readyState >= 1 && Math.abs(fa.el.currentTime - target) > 0.35) {
+            try {
+              fa.el.currentTime = target;
+            } catch {
+              /* seek failed; playback continues from its current position */
+            }
+          }
+          if (fa.el.paused) void fa.el.play().catch(() => {});
+        } else if (!fa.el.paused) {
+          fa.el.pause();
+        }
+      }
     }
 
     if (visibleRef.current) paint();
@@ -1375,6 +1431,12 @@ export function Turntable({
     return () => {
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+      try {
+        fileAudio.current?.el.pause();
+      } catch {
+        /* already stopped */
+      }
+      fileAudio.current = null;
       audio.current?.ctx.close().catch(() => {});
       audio.current = null;
     };
@@ -1924,7 +1986,7 @@ export function Turntable({
                     /* The cascade's print on the picture disc (Task 24):
                        title on an arc, credits round the rim, brand below
                        the hub — the player disc is no longer a plain photo. */
-                    <DiscPrint title={artistName} labelStyle={discLabelStyle} fine={discFine} mark={discBrand} uid={uid + "disc"} />
+                    <DiscPrint title={songs[0]?.title ?? artistName} labelStyle={discLabelStyle} fine={discFine} mark={discBrand} uid={uid + "disc"} />
                   ) : null}
                 </div>
               </div>
