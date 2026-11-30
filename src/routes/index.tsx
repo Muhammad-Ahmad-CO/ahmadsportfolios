@@ -976,7 +976,7 @@ function Testimonials() {
 
 function NowPlaying() {
   return (
-    <section id="now-playing" className="relative bg-[#0C0C0C] px-6 py-24 text-[#D7E2EA]">
+    <section id="now-playing" className="relative z-[45] bg-[#0C0C0C] px-6 py-24 text-[#D7E2EA]">
       <h2 className="hero-heading mb-4 text-center font-black uppercase" style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}>Now Playing</h2>
       <p className="mx-auto mb-10 max-w-xl text-center leading-relaxed opacity-75">
         A real record player, in 3D. Press START and the lo-fi side spins — drag the tonearm, ride the pitch, flip 33/45.
@@ -1142,7 +1142,13 @@ function Index() {
         <About />
         <Services />
         <Projects />
-        <NowPlaying />
+      </div>
+      {/* Now Playing sits OUTSIDE the z-10 content wrapper, at z-[45] (above
+          the z-40 star, below the z-50 dock/clock), so the star scrolls
+          BEHIND the player instead of floating over it. It cannot live
+          inside the wrapper: that stacking context would cap it at z-10. */}
+      <NowPlaying />
+      <div className="relative z-10">
         <Testimonials />
         <Faq />
         <Footer />
