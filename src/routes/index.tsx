@@ -7,7 +7,7 @@ import { ArrowUpRight, Mail, Home, Sparkles } from "lucide-react";
 import portrait from "@/assets/portrait.png";
 import { PROJECTS } from "@/data/projects";
 import type { LookbookSheet } from "@/components/ui/frosted-folder-lookbook";
-import { WorksWheel, type WorksWheelItem } from "@/components/ui/works-wheel";
+import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
 import medilensS2 from "@/assets/medilens-s2.jpg";
 import medilensS3 from "@/assets/medilens-s3.jpg";
 import medilensS4 from "@/assets/medilens-s4.jpg";
@@ -772,16 +772,57 @@ function sheetsFor(p: (typeof PROJECTS)[number]): LookbookSheet[] {
   return (labels[p.slug] ?? []).map((l, i) => ({ image: imgs[i] ?? "", ...l }));
 }
 
-/* The wheel's items: the same 10 real projects. Each wheel card is its
-   folder's cover (tint + wordmark); clicking a card opens that folder — its 4
-   pictures — in an overlay, and closing it returns to the wheel. The
-   live-project button stays in the caption below the wheel. */
-const WHEEL_ITEMS: WorksWheelItem[] = PROJECTS.map((p) => ({
-  title: p.name,
-  image: p.img ?? "",
-  wordmark: FOLDER_WORDMARK[p.slug] ?? p.name,
-  tint: FOLDER_TINT[p.slug] ?? "#62c8d4",
-}));
+/* The warp ring's cards: the same 10 real projects. Each card is its
+   project's file — name + category on top, file number as the big numeral,
+   year + role at the bottom, and a mesh gradient through the project's
+   folder tint (the card casts that tint's glow on the top/bottom edges).
+   Clicking the front card opens that folder — its 4 pictures — in an
+   overlay, and closing it returns to the ring. The live-project button
+   stays in the caption below the ring. */
+function hexRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixHex(a: string, b: string, t: number): string {
+  const ca = hexRgb(a);
+  const cb = hexRgb(b);
+  const c = ca.map((v, i) => Math.round(v + (cb[i] - v) * t));
+  return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+/* 42 mesh colours sampled from a gradient through the project tint, with a
+   deterministic per-cell wobble so the B-spline mesh reads organic instead
+   of a flat gradient. */
+function meshFor(tint: string): string[] {
+  const anchors = [
+    mixHex(tint, "#000000", 0.88),
+    mixHex(tint, "#000000", 0.55),
+    tint,
+    mixHex(tint, "#ffffff", 0.35),
+    mixHex(tint, "#ffffff", 0.72),
+  ];
+  const out: string[] = [];
+  for (let k = 0; k < 42; k++) {
+    const x = Math.sin(k * 127.1 + 311.7) * 43758.5453;
+    const wob = x - Math.floor(x); // 0..1, deterministic per cell
+    const t = Math.min(1, Math.max(0, k / 41 + (wob - 0.5) * 0.22));
+    const seg = Math.min(3, Math.floor(t * 4));
+    out.push(mixHex(anchors[seg], anchors[seg + 1], t * 4 - seg));
+  }
+  return out;
+}
+const WARP_CARDS: WarpCard[] = PROJECTS.map((p) => {
+  const tint = FOLDER_TINT[p.slug] ?? "#62c8d4";
+  return {
+    title: `${p.name}\n${p.category}`,
+    value: p.n,
+    footer: `${p.year} · ${p.role}`,
+    mesh: meshFor(tint),
+    numeral: [tint, "#ffffff"],
+    glow: tint,
+    accent: tint,
+    detail: "none",
+  };
+});
 
 function Projects() {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -812,17 +853,18 @@ function Projects() {
           </h2>
         </FadeIn>
         <div className="overflow-hidden rounded-[28px] border border-white/10 h-[74svh] min-h-[480px]">
-          <WorksWheel
-            items={WHEEL_ITEMS}
-            label="Projects"
-            action="Open"
-            onActiveChange={setActiveIdx}
-            onCardClick={(_item, index) => {
+          <WarpCarousel
+            cards={WARP_CARDS}
+            background="#0C0C0C"
+            ariaLabel="Projects"
+            onIndexChange={setActiveIdx}
+            onCardClick={(index) => {
               const hit = PROJECTS[index];
               if (hit) setOpenSlug(hit.slug);
             }}
           />
         </div>
+        <p className="mt-4 text-xs uppercase tracking-wider opacity-50">Click the front card to open its file — drag or use arrow keys to spin</p>
         <div className="mt-6 flex flex-col gap-3 text-[#D7E2EA]">
           <p className="text-sm md:text-base leading-relaxed opacity-80 max-w-3xl">{p.desc}</p>
           <div className="flex flex-wrap items-center gap-3">
