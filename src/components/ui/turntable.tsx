@@ -896,6 +896,8 @@ export function Turntable({
     lastT: 0,
     rev: 0,
     locked: 0,
+    needSeek: false, // needle just dropped — align the song to the stylus once
+    seeking: false, // a drop-seek is in flight — don't pull the stylus back
     playing: false,
     cents: 0,
     text: "",
@@ -1172,6 +1174,7 @@ export function Turntable({
     if (touching && !s.needle) {
       s.needle = true;
       s.tau = tauOfR(L.tl, r);
+      s.needSeek = true;
       s.sched = s.tau;
       s.rev = 0;
       s.locked = 0;
@@ -1224,19 +1227,38 @@ export function Turntable({
     if (fa) {
       const seg = L.tl.segs.find((sg) => sg.audioSrc);
       if (seg?.seconds) {
-        const target = clamp(s.tau - seg.start, 0, seg.seconds);
         const rate = s.m * ratio;
         if (rate > 0.05 && fa.el.playbackRate !== rate) fa.el.playbackRate = rate;
-        if (p && s.tau >= seg.start) {
-          if (fa.el.readyState >= 1 && Math.abs(fa.el.currentTime - target) > 0.35) {
-            try {
-              fa.el.currentTime = target;
-            } catch {
-              /* seek failed; playback continues from its current position */
-            }
+        let target = clamp(s.tau - seg.start, 0, seg.seconds);
+        // Align the song to the stylus ONCE per needle drop (START,
+        // auto-play, tonearm drag). Never on a continuous drift: the
+        // stylus clock is driven by rAF, which the browser throttles
+        // while scrolling, so it lags real time — seeking on a 0.35s
+        // drift made the song jump back every frame while scrolling,
+        // which sounded like the voice doubling.
+        if (s.needSeek && p && s.tau >= seg.start && fa.el.readyState >= 1) {
+          try {
+            fa.el.currentTime = target;
+          } catch {
+            /* seek failed; playback continues from its current position */
           }
+          s.needSeek = false;
+          s.seeking = true;
         } else if (!fa.el.paused && (!s.motorOn || s.tau >= L.tl.musicEnd - 1.5)) {
           fa.el.pause();
+        }
+        // The drop-seek has landed once the file is back in step; until
+        // then the stylus must not be pulled back to the old position.
+        if (s.seeking && fa.el.readyState >= 1 && Math.abs(fa.el.currentTime - target) <= 0.35) {
+          s.seeking = false;
+        }
+        // While the song is playing, the song is the clock: the stylus
+        // follows the file position, so scrolling (rAF throttling) can
+        // no longer pull the two apart.
+        if (p && s.tau >= seg.start && !fa.el.paused && fa.el.readyState >= 1 && !s.seeking) {
+          s.tau = seg.start + fa.el.currentTime;
+          s.theta = thetaOfR(rOfTau(L.tl, s.tau));
+          target = clamp(s.tau - seg.start, 0, seg.seconds);
         }
         // Audible only once the song has started and the position is in
         // sync; silent (but still playing) through the lead-in, so the
