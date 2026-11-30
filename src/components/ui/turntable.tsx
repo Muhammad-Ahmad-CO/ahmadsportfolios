@@ -34,9 +34,19 @@ export interface TurntableProps {
   recordColor?: string;
   /** Record label paper. */
   labelColor?: string;
-  /** Poster image fixed on the record's centre label, cut circular by the
-      label itself (Task 23: the user sends one poster per disc). */
+  /** Poster image for the disc (Task 23/24). It becomes the record face —
+      a picture disc, photo edge to edge — and carries the disc's print
+      (title on an arc, credits round the rim, discBrand below the hub),
+      exactly like the disc in the Disc Cascade above the player. */
   labelImage?: string;
+  /** Brand printed on the picture disc, e.g. "side/b" (the cascade's brand). */
+  discBrand?: string;
+  /** Fine print round the picture disc's bottom rim, e.g. the record's
+      credits ("SIDE A ASCENT · YEAR 2018 · LENGTH 41 MIN"). */
+  discFine?: string;
+  /** How the disc title is printed: "arc" follows the top of the disc,
+      "block" stacks it above the hub. Matches the cascade's labelStyle. */
+  discLabelStyle?: "arc" | "block";
   /** Tonearm metal. */
   armColor?: string;
   /** Lights, strobe and cartridge. */
@@ -586,6 +596,106 @@ const fmt = (s: number) => {
 
 type Move = { from: number; to: number; t0: number; dur: number; then?: () => void };
 
+/* ------------------------- picture-disc print ------------------------- */
+/* The print on a picture disc, ported from the Disc Cascade's Print so the
+   disc on the player carries exactly the same print as the disc in the
+   cascade above it: the title on an arc at the top (or stacked above the
+   hub for "block"), the credits round the bottom rim, the brand below the
+   hub. A dark halo keeps the print legible over busy photos. It lives
+   inside the spinning record, so it turns with the vinyl like real print. */
+
+function discFitSize(chars: number, room: number, max: number): number {
+  return Math.max(6, Math.min(max, room / (Math.max(chars, 1) * 0.56)));
+}
+function discTextWidth(chars: number, fs: number): number {
+  return Math.max(chars, 1) * fs * 0.56;
+}
+function discWrapLabel(text: string, max: number): string[] {
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of text.trim().split(/\s+/)) {
+    if (!w) continue;
+    if (cur && (cur + " " + w).length > max) {
+      lines.push(cur);
+      cur = w;
+    } else cur = cur ? cur + " " + w : w;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function DiscPrint({
+  title,
+  labelStyle,
+  fine,
+  mark,
+  uid,
+}: {
+  title: string;
+  labelStyle: "arc" | "block";
+  fine?: string;
+  mark?: string;
+  uid: string;
+}) {
+  const label = (title || "").toUpperCase();
+  const fineText = (fine || "").toUpperCase();
+  const ink = "#ecebe7";
+  const halo = "rgba(0,0,0,.45)";
+  const ring = (w: number) => ({ stroke: halo, strokeWidth: w, strokeLinejoin: "round" as const, paintOrder: "stroke" as const });
+  const stroke = ring(2.4);
+  const small = ring(1.2);
+  let headline: React.ReactNode = null;
+  if (label && labelStyle === "arc") {
+    const fs = discFitSize(label.length, 226 * 0.86, 21);
+    headline = (
+      <text fill={ink} fontSize={fs.toFixed(2)} fontWeight="700" textAnchor="middle" textLength={discTextWidth(label.length, fs).toFixed(1)} lengthAdjust="spacingAndGlyphs" {...stroke}>
+        <textPath href={"#" + uid + "top"} startOffset="50%">
+          {label}
+        </textPath>
+      </text>
+    );
+  } else if (label) {
+    const ls = discWrapLabel(label, 11).slice(0, 3);
+    const fs = Math.min(discFitSize(Math.max(...ls.map((l) => l.length)), 112, 20), 32 / (ls.length * 0.98));
+    const lh = fs * 0.98;
+    const y0 = 58 - (ls.length - 1) * lh;
+    headline = (
+      <g fill={ink} fontSize={fs.toFixed(2)} fontWeight="700" {...stroke}>
+        {ls.map((l, k) => {
+          const y = y0 + k * lh;
+          const room = 2 * Math.sqrt(Math.max(0, 86 * 86 - (100 - y + fs * 0.35) ** 2));
+          return (
+            <text key={k} x="100" y={y.toFixed(2)} textAnchor="middle" textLength={Math.min(discTextWidth(l.length, fs), room).toFixed(1)} lengthAdjust="spacingAndGlyphs">
+              {l}
+            </text>
+          );
+        })}
+      </g>
+    );
+  }
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", maxWidth: "none", pointerEvents: "none", fontFamily: FONT }}>
+      <defs>
+        <path id={uid + "top"} d="M28 100a72 72 0 1 1 144 0" />
+        <path id={uid + "bot"} d="M14 100a86 86 0 0 0 172 0" />
+      </defs>
+      {headline}
+      {fineText ? (
+        <text fill={ink} fontSize="5.2" letterSpacing=".7" textAnchor="middle" opacity=".86" {...small}>
+          <textPath href={"#" + uid + "bot"} startOffset="50%">
+            {fineText.length > 120 ? fineText.slice(0, 118) + "…" : fineText}
+          </textPath>
+        </text>
+      ) : null}
+      {mark ? (
+        <text x="100" y="150" fill={ink} fontSize="10" fontWeight="800" letterSpacing="-.4" textAnchor="middle" {...small}>
+          {mark}
+        </text>
+      ) : null}
+    </svg>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 
 export function Turntable({
@@ -595,6 +705,9 @@ export function Turntable({
   recordColor = "#111113",
   labelColor = "#EFE6D2",
   labelImage,
+  discBrand,
+  discFine,
+  discLabelStyle = "arc",
   armColor = "#D9DBDF",
   accentColor = "#E8692C",
   lidColor = "#B8C7D1",
@@ -1807,6 +1920,12 @@ export function Turntable({
                     </>
                     )}
                   </div>
+                  {labelImage ? (
+                    /* The cascade's print on the picture disc (Task 24):
+                       title on an arc, credits round the rim, brand below
+                       the hub — the player disc is no longer a plain photo. */
+                    <DiscPrint title={artistName} labelStyle={discLabelStyle} fine={discFine} mark={discBrand} uid={uid + "disc"} />
+                  ) : null}
                 </div>
               </div>
               {/* sheen: the room light on the vinyl, does not turn with it */}

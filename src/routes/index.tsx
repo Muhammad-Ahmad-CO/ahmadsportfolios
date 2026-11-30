@@ -1054,6 +1054,10 @@ type Disc = {
   recordColor: string;
   labelImage?: string;
   tracks?: DiscTrack[];
+  /** Fine print round the picture disc's bottom rim (the record's credits). */
+  fine?: string;
+  /** How the title prints on the picture disc — same as the cascade. */
+  labelStyle?: "arc" | "block";
 };
 const DISCS: Disc[] = RECORDS.map((r) => ({
   id: r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -1062,6 +1066,8 @@ const DISCS: Disc[] = RECORDS.map((r) => ({
   labelColor: "#EFE6D2",
   recordColor: "#111113",
   labelImage: r.src,
+  fine: (r.credits ?? []).map((c) => c.label + " " + (Array.isArray(c.value) ? c.value.join(", ") : c.value)).join("  ·  "),
+  labelStyle: r.labelStyle ?? "arc",
 }));
 
 function NowPlaying() {
@@ -1106,6 +1112,9 @@ function NowPlaying() {
           labelColor={disc.labelColor}
           recordColor={disc.recordColor}
           labelImage={disc.labelImage}
+          discBrand="side/b"
+          discFine={disc.fine}
+          discLabelStyle={disc.labelStyle}
           tracks={disc.tracks}
           trackTitle={disc.tracks?.[0]?.title ?? "Slow Sunday"}
           bpm={disc.tracks?.[0]?.bpm ?? 86}
