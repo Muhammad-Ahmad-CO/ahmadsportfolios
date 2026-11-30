@@ -714,6 +714,44 @@ html.eye-mode {
   25% { transform: translateX(-3px) rotate(-2deg); }
   75% { transform: translateX(3px) rotate(2deg); }
 }
+/* Vibe mode (Task 21, 30 Nov 2026): while the Now Playing record sounds,
+   the cloud bobs gently to the beat and sheds little ♪ notes. The bob sits
+   after the idle/confused rules so it wins while vibing; the reduced-motion
+   block below still switches it off. */
+.portfolio-mascot[data-vibing="true"] .portfolio-mascot-motion {
+  animation: mascot-vibe 0.9s ease-in-out infinite;
+}
+@keyframes mascot-vibe {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-7px) rotate(-3deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-4px) rotate(3deg); }
+}
+.mascot-notes {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.mascot-note {
+  position: absolute;
+  bottom: 62%;
+  line-height: 1;
+  font-weight: 700;
+  color: #62c8d4;
+  text-shadow: 0 0 8px rgba(98, 200, 212, 0.8);
+  animation: mascot-note-float 2.2s ease-out forwards;
+  will-change: transform, opacity;
+}
+.mascot-note:nth-child(even) {
+  color: #d7e2ea;
+  text-shadow: 0 0 8px rgba(215, 226, 234, 0.8);
+}
+@keyframes mascot-note-float {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.7); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift, 10px), -72px) rotate(18deg) scale(1.15); }
+}
 @media (max-width: 767px) {
   .portfolio-mascot {
     width: 64px;

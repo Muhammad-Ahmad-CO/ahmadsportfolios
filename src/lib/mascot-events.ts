@@ -11,3 +11,11 @@ export const SITE_ENTERED_EVENT = "portfolio:site-entered";
 export function notifySiteEntered() {
   window.dispatchEvent(new CustomEvent(SITE_ENTERED_EVENT));
 }
+
+/** Fired when the Now Playing record starts or stops sounding, so the
+    mascot can vibe along with the music (detail: true while it plays). */
+export const NOW_PLAYING_EVENT = "portfolio:now-playing";
+
+export function notifyNowPlaying(playing: boolean) {
+  window.dispatchEvent(new CustomEvent(NOW_PLAYING_EVENT, { detail: playing }));
+}

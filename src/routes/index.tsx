@@ -47,6 +47,7 @@ import { ParticleText } from "@/components/ui/particle-text";
 import { ThemeSwitch, type ThemeMode } from "@/components/ui/theme-switch";
 import { FaqBuildOverlay } from "@/components/ui/faq-build-animation";
 import { Turntable } from "@/components/ui/turntable";
+import { notifyNowPlaying } from "@/lib/mascot-events";
 
 const FloatingStar = lazy(() => import("@/components/floating-star"));
 const FrostedFolderLookbook = lazy(() => import("@/components/ui/frosted-folder-lookbook"));
@@ -1035,6 +1036,7 @@ function NowPlaying() {
           lidOpen
           autoReturn
           sound
+          onPlayingChange={(playing) => notifyNowPlaying(playing)}
           className="keep-color"
         />
       </div>

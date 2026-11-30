@@ -6,7 +6,7 @@ import {
 } from "@bible-strong/avatar-react";
 import "@bible-strong/avatar-react/styles.css";
 import mascotDefinition from "@/assets/mascot.avatar.json";
-import { MASCOT_REACTION_EVENT, SITE_ENTERED_EVENT } from "@/lib/mascot-events";
+import { MASCOT_REACTION_EVENT, NOW_PLAYING_EVENT, SITE_ENTERED_EVENT } from "@/lib/mascot-events";
 
 const definition = mascotDefinition as unknown as AvatarProps["definition"];
 type Animation =
@@ -53,6 +53,44 @@ export default function PortfolioMascot({
   const [animation, setAnimation] = useState<Animation>("idle");
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  /* ------------------------- vibe mode (Task 21) ------------------------ */
+  /* While the Now Playing record sounds, the cloud bobs (CSS, via
+     data-vibing) and sheds little ♪ notes that float up and fade. The bob
+     lives on the wrapper so it composes with whatever the avatar itself is
+     doing (idle, excited, sleeping) instead of fighting its state machine. */
+  type VibeNote = { id: number; left: number; size: number; dur: number; drift: number };
+  const [vibing, setVibing] = useState(false);
+  const [notes, setNotes] = useState<VibeNote[]>([]);
+  const noteId = useRef(0);
+
+  useEffect(() => {
+    const onNowPlaying = (event: Event) => {
+      if (!(event instanceof CustomEvent)) return;
+      setVibing(event.detail === true);
+    };
+    window.addEventListener(NOW_PLAYING_EVENT, onNowPlaying);
+    return () => window.removeEventListener(NOW_PLAYING_EVENT, onNowPlaying);
+  }, []);
+
+  useEffect(() => {
+    if (!vibing || reducedMotion) return;
+    const spawn = () => {
+      if (document.hidden) return;
+      const id = ++noteId.current;
+      const note: VibeNote = {
+        id,
+        left: 12 + Math.random() * 64, // % across the cloud
+        size: 13 + Math.random() * 7, // px
+        dur: 1.8 + Math.random() * 0.8, // s
+        drift: -16 + Math.random() * 32, // px sideways
+      };
+      setNotes((prev) => [...prev.slice(-7), note]);
+    };
+    spawn();
+    const timer = setInterval(spawn, 650);
+    return () => clearInterval(timer);
+  }, [vibing, reducedMotion]);
 
   /* Greeting sequence state (see the constants above). */
   const [greeting, setGreeting] = useState(0);
@@ -301,6 +339,7 @@ export default function PortfolioMascot({
       aria-label="Open AI chat"
       data-animation={animation}
       data-paused={paused}
+      data-vibing={vibing}
       onClick={() => onOpenChat?.()}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -318,6 +357,25 @@ export default function PortfolioMascot({
             defaultAnimation="idle" ariaLabel="Cloudee portfolio mascot" />
         )}
       </div>
+      {!reducedMotion ? (
+        <div className="mascot-notes" aria-hidden="true">
+          {notes.map((n) => (
+            <span
+              key={n.id}
+              className="mascot-note"
+              style={{
+                left: `${n.left}%`,
+                fontSize: n.size,
+                animationDuration: `${n.dur}s`,
+                "--drift": `${n.drift}px`,
+              } as React.CSSProperties}
+              onAnimationEnd={() => setNotes((prev) => prev.filter((x) => x.id !== n.id))}
+            >
+              ♪
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
     {greeting > 0 ? (
       <div
