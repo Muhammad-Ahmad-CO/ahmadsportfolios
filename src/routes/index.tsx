@@ -857,6 +857,7 @@ function Projects() {
             cards={WARP_CARDS}
             background="#0C0C0C"
             ariaLabel="Projects"
+            interval={6}
             onIndexChange={setActiveIdx}
             onCardClick={(index) => {
               const hit = PROJECTS[index];

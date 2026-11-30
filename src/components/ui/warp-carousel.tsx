@@ -1019,6 +1019,9 @@ export function WarpCarousel({
 }: WarpCarouselProps) {
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  // [PORTFOLIO] Press point of the current pointer gesture, for the click
+  // fallback in onClick (see below). Cleared by onClick after it reads it.
+  const downRef = React.useRef<{ x: number; y: number } | null>(null);
   const reduced = usePrefersReducedMotion();
   const list = React.useMemo(() => {
     const src = cards && cards.length ? cards : WARP_CAROUSEL_CARDS;
@@ -1351,6 +1354,7 @@ export function WarpCarousel({
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (seconds !== undefined || e.button > 0) return;
     const L = live.current;
+    downRef.current = { x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture?.(e.pointerId);
     L.mode = "drag";
     L.dragX = e.clientX;
@@ -1372,7 +1376,7 @@ export function WarpCarousel({
     L.v = 0.6 * L.v + 0.4 * ((P - L.P) / dt);
     L.P = P;
     L.lastT = now;
-    if (Math.abs(e.clientX - L.downX) > 5) L.moved = true;
+    if (Math.abs(e.clientX - L.downX) > 12) L.moved = true; // [PORTFOLIO] was 5: a tap with a few px of wobble is still a tap, not a drag
     handles.current.draw();
   };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1405,6 +1409,30 @@ export function WarpCarousel({
     }
     handles.current.kick();
   };
+  const onClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // [PORTFOLIO] Second path for opening the front card's file. The pointer
+    // handlers above miss clicks that arrive without pointer events
+    // (synthetic .click()) or with more than a few px of wobble (a tap then
+    // reads as a drag). A real click event fires in both cases, so use it —
+    // but only when the click lands on the front card (|u| <= 168, the same
+    // zone as the pointer path) and the pointer did not travel far, so a
+    // real drag that ends over the centre does not open the file.
+    // A programmatic .click() carries no coordinates (clientX/Y are 0), so
+    // it cannot be placed in a zone — a click dispatched on the region can
+    // only mean "activate the front card", so let it through. A real click
+    // on the region can never sit at (0, 0), so this cannot misfire.
+    if (e.clientX !== 0 || e.clientY !== 0) {
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const r = wrap.getBoundingClientRect();
+      const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
+      const d = downRef.current;
+      downRef.current = null;
+      if (Math.abs(u) > 168) return;
+      if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 24) return;
+    }
+    onCardClick?.(lastIndex.current);
+  };
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     // [PORTFOLIO] Enter opens the front card's file
     if (e.key === "Enter") {
@@ -1430,6 +1458,7 @@ export function WarpCarousel({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onClick={onClick}
       onKeyDown={onKeyDown}
       style={{
         position: "relative",
