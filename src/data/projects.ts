@@ -1,5 +1,5 @@
 import projMedilens from "@/assets/proj-medilens.jpg";
-import projWoblo from "@/assets/proj-woblo.jpg";
+import projMolten from "@/assets/proj-molten.jpg";
 import projMonolith from "@/assets/proj-monolith.jpg";
 import projRoyal from "@/assets/proj-royal.jpg";
 import projCement from "@/assets/proj-cement.jpg";
@@ -9,8 +9,8 @@ import projAlfjr from "@/assets/proj-alfjr.jpg";
 import projTraptower from "@/assets/proj-traptower.jpg";
 import projVoxelcraft from "@/assets/proj-voxelcraft.jpg";
 
-import wobloG1 from "@/assets/woblo-g1.jpg";
-import wobloG2 from "@/assets/woblo-g2.jpg";
+import moltenG1 from "@/assets/molten-g1.jpg";
+import moltenG2 from "@/assets/molten-g2.jpg";
 import monolithG1 from "@/assets/monolith-g1.jpg";
 import monolithG2 from "@/assets/monolith-g2.jpg";
 import royalG1 from "@/assets/royal-g1.jpg";
@@ -114,24 +114,25 @@ export const PROJECTS: Project[] = [
   },
   {
     n: "04",
-    slug: "woblo-creative-studio",
-    name: "Woblo Creative Studio",
-    category: "WebGL / 3D",
-    url: "https://woblo.lovable.app",
-    img: projWoblo,
-    gallery: [wobloG1, wobloG2],
-    desc: "A creative digital studio site built around motion, WebGL and 3D storytelling — immersive scroll sequences, a showreel moment and case studies that keep visitors exploring.",
+    slug: "molten-studio",
+    name: "Molten Studio",
+    category: "Creative Agency",
+    url: "https://moltenstudio.vercel.app/",
+    repo: "https://github.com/Muhammad-Ahmad-CO/molten-studio",
+    img: projMolten,
+    gallery: [moltenG1, moltenG2],
+    desc: "A loud 3D creative-agency site on a molten-yellow canvas: giant typography, a leather-glove cursor, a 12-second showreel and a work grid of transparent gadgets for 12 clients.",
     overview:
-      "Woblo needed a homepage that feels like a showreel rather than a brochure. The build leans on layered scroll sequences, 3D scenes and typographic motion so every section hands off to the next without a hard cut, while the case-study grid keeps the work itself in focus.",
+      "Molten Studio is a 3D creative-agency site rebuilt from a 21st.dev template and rebranded end to end. A giant yellow hero, a leather-glove cursor, a 12-second showreel and a work grid of transparent gadgets carry the studio's voice — 'things that melt' — across 12 client projects, from interfaces to brand identities.",
     highlights: [
-      "Scroll-driven 3D hero with continuous motion handoff",
-      "Case-study grid with hover previews",
-      "Performance-tuned animation loop for mobile",
+      "Giant yellow hero with glove cursor and 12-second showreel",
+      "Work grid of transparent gadgets across 12 client projects",
+      "Full rebrand and 7 wow effects on a 21st.dev template base",
     ],
-    stack: ["React", "WebGL", "Framer Motion", "Tailwind CSS"],
+    stack: ["React", "Vite", "Tailwind CSS"],
     year: "2026",
     role: "Design & Front-end",
-    tags: ["WebGL", "3D", "Motion"],
+    tags: ["3D", "Agency", "Motion"],
   },
   {
     n: "05",

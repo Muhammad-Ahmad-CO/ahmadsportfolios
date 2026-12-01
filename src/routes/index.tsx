@@ -15,7 +15,7 @@ import traptowerS4 from "@/assets/traptower-s4.jpg";
 import voxelcraftS2 from "@/assets/voxelcraft-s2.jpg";
 import voxelcraftS3 from "@/assets/voxelcraft-s3.jpg";
 import voxelcraftS4 from "@/assets/voxelcraft-s4.jpg";
-import wobloS4 from "@/assets/woblo-s4.jpg";
+import moltenS4 from "@/assets/molten-s4.jpg";
 import monolithS4 from "@/assets/monolith-s4.jpg";
 import royalS4 from "@/assets/royal-s4.jpg";
 import curaS4 from "@/assets/cura-s4.jpg";
@@ -680,7 +680,7 @@ const FOLDER_WORDMARK: Record<string, string> = {
   medilens: "MediLens",
   "trap-tower": "Trap",
   voxelcraft: "Voxel",
-  "woblo-creative-studio": "Woblo",
+  "molten-studio": "Molten",
   "monolith-studio": "Monolith",
   "royal-beverage": "Royal",
   "cura-climate": "CURA",
@@ -694,7 +694,7 @@ const FOLDER_TINT: Record<string, string> = {
   medilens: "#62c8d4",
   "trap-tower": "#f08a1d",
   voxelcraft: "#8bc34a",
-  "woblo-creative-studio": "#c98f4e",
+  "molten-studio": "#f6d400",
   "monolith-studio": "#8a7cf5",
   "royal-beverage": "#4f8ff7",
   "cura-climate": "#9aa5ad",
@@ -710,7 +710,7 @@ function sheetsFor(p: (typeof PROJECTS)[number]): LookbookSheet[] {
     medilens: [p.img ?? "", medilensS2, medilensS3, medilensS4],
     "trap-tower": [p.img ?? "", p.gallery[0], p.gallery[1], traptowerS4],
     voxelcraft: [p.img ?? "", voxelcraftS2, voxelcraftS3, voxelcraftS4],
-    "woblo-creative-studio": [p.img ?? "", p.gallery[0], p.gallery[1], wobloS4],
+    "molten-studio": [p.img ?? "", p.gallery[0], p.gallery[1], moltenS4],
     "monolith-studio": [p.img ?? "", p.gallery[0], p.gallery[1], monolithS4],
     "royal-beverage": [p.img ?? "", p.gallery[0], p.gallery[1], royalS4],
     "cura-climate": [p.img ?? "", p.gallery[0], p.gallery[1], curaS4],
@@ -737,11 +737,11 @@ function sheetsFor(p: (typeof PROJECTS)[number]): LookbookSheet[] {
       { title: "City plaza", code: "03 · Seed 123", detail: "Billboards, church, crowd" },
       { title: "Metro Station", code: "04 · Seed 2026", detail: "Yellow taxi, villagers" },
     ],
-    "woblo-creative-studio": [
-      { title: "Hero", code: "01 · Hero", detail: "We evoke emotions through aesthetics" },
-      { title: "Hero type", code: "02 · Type", detail: "Living interactive things" },
-      { title: "Case card", code: "03 · Case", detail: "Furniture for life" },
-      { title: "Works list", code: "04 · Works", detail: "Best works section" },
+    "molten-studio": [
+      { title: "Hero", code: "01 · Hero", detail: "Moltenstudio in giant yellow type" },
+      { title: "Manifesto", code: "02 · Craft", detail: "We make them liquid" },
+      { title: "Work grid", code: "03 · Work", detail: "Transparent gadgets, 12 clients" },
+      { title: "Reach out", code: "04 · Contact", detail: "Black footer, glove peace sign" },
     ],
     "monolith-studio": [
       { title: "Hero", code: "01 · Hero", detail: "Statue, Brooklyn NYC" },
