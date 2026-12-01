@@ -335,8 +335,10 @@ function Hero() {
         </FadeIn>
       </div>
 
-      {/* Bottom bar */}
-      <div className="relative z-20 mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-4 sm:px-6 md:px-10 pb-24 sm:pb-12 md:pb-12">
+      {/* Bottom bar — pb-24 at sm/md so the row clears the fixed dock
+          (dock top sits ~80px above the viewport bottom; pb-12 left the
+          CONTACT ME button tucked under the dock at tablet widths). */}
+      <div className="relative z-20 mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 px-4 sm:px-6 md:px-10 pb-24 sm:pb-24 md:pb-24 lg:pb-12">
         <FadeIn y={20} delay={0.35} className="min-w-0 max-w-[150px] sm:max-w-[260px] md:max-w-[120px] lg:max-w-[260px]">
           <p
             className="font-light uppercase tracking-wide"
