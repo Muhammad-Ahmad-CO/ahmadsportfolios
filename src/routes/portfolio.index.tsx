@@ -62,7 +62,7 @@ function PortfolioPage() {
           Portfolio
         </h1>
         <p className="mt-6 text-sm md:text-lg leading-relaxed opacity-70">
-          Eight live products — from AI medicine checking and WebGL-driven studio sites to e-commerce, climate tech and
+          Ten live products — from AI medicine checking and WebGL-driven studio sites to e-commerce, climate tech and
           local restaurants. Each case study includes the brief and what was built.
         </p>
       </header>
