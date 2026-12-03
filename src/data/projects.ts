@@ -1,7 +1,7 @@
 import projMedilens from "@/assets/proj-medilens.jpg";
 import projMolten from "@/assets/proj-molten.jpg";
 import projMonolith from "@/assets/proj-monolith.jpg";
-import projRoyal from "@/assets/proj-royal.jpg";
+import projMehndi from "@/assets/proj-mehndi.jpg";
 import projCement from "@/assets/proj-cement.jpg";
 import projHearth from "@/assets/proj-hearth.jpg";
 import projBloom from "@/assets/proj-bloom.jpg";
@@ -13,8 +13,8 @@ import moltenG1 from "@/assets/molten-g1.jpg";
 import moltenG2 from "@/assets/molten-g2.jpg";
 import monolithG1 from "@/assets/monolith-g1.jpg";
 import monolithG2 from "@/assets/monolith-g2.jpg";
-import royalG1 from "@/assets/royal-g1.jpg";
-import royalG2 from "@/assets/royal-g2.jpg";
+import mehndiG1 from "@/assets/mehndi-g1.jpg";
+import mehndiG2 from "@/assets/mehndi-g2.jpg";
 import cementG1 from "@/assets/cement-g1.jpg";
 import cementG2 from "@/assets/cement-g2.jpg";
 import hearthG1 from "@/assets/hearth-g1.jpg";
@@ -157,24 +157,24 @@ export const PROJECTS: Project[] = [
   },
   {
     n: "06",
-    slug: "royal-beverage",
-    name: "Royal Beverage",
-    category: "Corporate",
-    url: "https://royal-beverages.lovable.app",
-    img: projRoyal,
-    gallery: [royalG1, royalG2],
-    desc: "Corporate site for a beverage producer running since 1994 — company story, product range, production process and news, presented with a clean, trust-building layout.",
+    slug: "mehndi-house",
+    name: "Mehndi House",
+    category: "E-commerce",
+    url: "https://mehndi-house.vercel.app/",
+    img: projMehndi,
+    gallery: [mehndiG1, mehndiG2],
+    desc: "Online henna shop from Lahore — hand-rolled bridal cones, henna powder and mehndi kits with PKR prices, cash on delivery across Pakistan and bridal design bookings.",
     overview:
-      "A manufacturer active since 1994 wanted its scale and reliability to come across immediately. The site pairs a calm corporate layout with a clear product range, a walkthrough of the production process and a news area, so distributors and partners can verify credibility in a single visit.",
+      "A Lahore henna atelier wanted its shop online the way its brides know it: warm maroon and gold, real henna photography, and prices in rupees. The site sells powder, cones and kits with a working cart and demo checkout, takes bridal bookings by design, and explains delivery and payment — COD, JazzCash and Easypaisa — in plain words.",
     highlights: [
-      "Structured product catalogue by beverage line",
-      "Production-process walkthrough section",
-      "News and company-history pages",
+      "Working cart with demo checkout (no real payment)",
+      "Bridal mehndi bookings by design and duration",
+      "PKR prices with COD, JazzCash and Easypaisa",
     ],
-    stack: ["React", "TypeScript", "Tailwind CSS"],
-    year: "2025",
+    stack: ["React", "Vite", "TypeScript", "GSAP"],
+    year: "2026",
     role: "Design & Front-end",
-    tags: ["Products", "Company", "Multi-page"],
+    tags: ["Shop", "Bridal", "Henna"],
   },
   {
     n: "07",

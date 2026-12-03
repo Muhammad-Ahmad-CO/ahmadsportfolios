@@ -17,7 +17,7 @@ import voxelcraftS3 from "@/assets/voxelcraft-s3.jpg";
 import voxelcraftS4 from "@/assets/voxelcraft-s4.jpg";
 import moltenS4 from "@/assets/molten-s4.jpg";
 import monolithS4 from "@/assets/monolith-s4.jpg";
-import royalS4 from "@/assets/royal-s4.jpg";
+import mehndiS4 from "@/assets/mehndi-s4.jpg";
 import curaS4 from "@/assets/cura-s4.jpg";
 import maisonS4 from "@/assets/maison-s4.jpg";
 import verdantS4 from "@/assets/verdant-s4.jpg";
@@ -682,7 +682,7 @@ const FOLDER_WORDMARK: Record<string, string> = {
   voxelcraft: "Voxel",
   "molten-studio": "Molten",
   "monolith-studio": "Monolith",
-  "royal-beverage": "Royal",
+  "mehndi-house": "Mehndi",
   "cura-climate": "CURA",
   "maison-home-store": "Maison",
   "verdant-studio": "Verdant",
@@ -696,7 +696,7 @@ const FOLDER_TINT: Record<string, string> = {
   voxelcraft: "#8bc34a",
   "molten-studio": "#f6d400",
   "monolith-studio": "#8a7cf5",
-  "royal-beverage": "#4f8ff7",
+  "mehndi-house": "#ddbd7f",
   "cura-climate": "#9aa5ad",
   "maison-home-store": "#d9a441",
   "verdant-studio": "#2f9e6e",
@@ -712,7 +712,7 @@ function sheetsFor(p: (typeof PROJECTS)[number]): LookbookSheet[] {
     voxelcraft: [p.img ?? "", voxelcraftS2, voxelcraftS3, voxelcraftS4],
     "molten-studio": [p.img ?? "", p.gallery[0], p.gallery[1], moltenS4],
     "monolith-studio": [p.img ?? "", p.gallery[0], p.gallery[1], monolithS4],
-    "royal-beverage": [p.img ?? "", p.gallery[0], p.gallery[1], royalS4],
+    "mehndi-house": [p.img ?? "", p.gallery[0], p.gallery[1], mehndiS4],
     "cura-climate": [p.img ?? "", p.gallery[0], p.gallery[1], curaS4],
     "maison-home-store": [p.img ?? "", p.gallery[0], p.gallery[1], maisonS4],
     "verdant-studio": [p.img ?? "", p.gallery[0], p.gallery[1], verdantS4],
@@ -749,11 +749,11 @@ function sheetsFor(p: (typeof PROJECTS)[number]): LookbookSheet[] {
       { title: "About text", code: "03 · Story", detail: "Between drawing, sculpture, skin" },
       { title: "Artists", code: "04 · Artists", detail: "25 resident artists" },
     ],
-    "royal-beverage": [
-      { title: "Hero", code: "01 · Hero", detail: "Royal Beverage since 1994" },
-      { title: "Our company", code: "02 · Story", detail: "Founded 1994, leading producer" },
-      { title: "Frost Cola", code: "03 · Product", detail: "Classic chill, reinvented" },
-      { title: "Menu", code: "04 · Menu", detail: "Home, story, production, products" },
+    "mehndi-house": [
+      { title: "Hero", code: "01 · Hero", detail: "Organic Henna, Est. 2012 Lahore" },
+      { title: "The Mehndi Edit", code: "02 · Shop", detail: "Bridal trousseau, cones, designs" },
+      { title: "Delivery & studio", code: "03 · Visit", detail: "TCS delivery, Liberty Market Lahore" },
+      { title: "Henna hand", code: "04 · Craft", detail: "Hand in the Mughal arch" },
     ],
     "cura-climate": [
       { title: "Hero", code: "01 · Hero", detail: "8% of global CO2 emissions" },
