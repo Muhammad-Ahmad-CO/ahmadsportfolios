@@ -8,13 +8,15 @@
 
 import { useMemo, useState } from "react";
 
-type ServiceKey = "ai" | "vision" | "automation";
+type ServiceKey = "ai" | "vision" | "automation" | "websites" | "design";
 type TimelineKey = "standard" | "fast" | "urgent";
 
 const SERVICES: { key: ServiceKey; label: string; base: number; weeks: number }[] = [
   { key: "ai", label: "AI Integration & Web Apps", base: 800, weeks: 3 },
   { key: "vision", label: "Computer Vision Solutions", base: 1200, weeks: 4 },
   { key: "automation", label: "Intelligent Automation", base: 600, weeks: 2 },
+  { key: "websites", label: "Websites", base: 800, weeks: 3 },
+  { key: "design", label: "Product Design", base: 500, weeks: 2 },
 ];
 
 const TIMELINES: { key: TimelineKey; label: string; hint: string; mult: number; time: number }[] = [

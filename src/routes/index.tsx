@@ -66,7 +66,7 @@ const HOME_DESC =
   "Muhammad Ahmed, AI specialist and web developer in Pakistan, delivering AI integration, computer vision and modern websites. Explore services and live projects.";
 
 const FAQS = [
-  { q: "What services do you offer?", a: "AI integration (chatbots, LLM features, speech and automation), computer vision solutions, and custom, fast websites and web apps — from landing pages to full multi-page products." },
+  { q: "What services do you offer?", a: "AI integration (chatbots, LLM features, speech and automation), computer vision solutions, custom fast websites and web apps, and product design (user research, UX audits, UI design and prototyping) — from landing pages to full multi-page products." },
   { q: "Are you available for freelance or full-time work?", a: "Yes. I take on freelance projects and I'm open to remote contract or full-time roles. Send a message through the contact form with a short brief." },
   { q: "What are typical project timelines?", a: "A landing page usually takes 1–2 weeks, a multi-page website 2–4 weeks, and AI-powered features or apps 3–8 weeks depending on scope." },
   { q: "What is your tech stack?", a: "React, TypeScript, Tailwind CSS, Framer Motion and Three.js/WebGL on the front-end, plus LLM APIs, MediaPipe and Supabase for AI work." },
@@ -614,6 +614,8 @@ const SERVICES: { n: string; name: string; d: string; preview: HoverService }[] 
   { n: "01", name: "AI Integration & Web Apps", d: "Seamlessly embedding intelligent models and third-party AI services into existing systems — and building responsive, modern web apps that leverage AI on the frontend and backend.", preview: "ai" },
   { n: "02", name: "Computer Vision Solutions", d: "Real-time hand tracking, object detection, and MediaPipe-powered interactive experiences.", preview: "vision" },
   { n: "03", name: "Intelligent Automation", d: "Automating repetitive coding tasks, data pipelines, and workflow optimisation using LLMs and scripting.", preview: "automation" },
+  { n: "04", name: "Websites", d: "Modern, fast websites and web apps — from landing pages to full multi-page products, plus redesigns, SEO basics and ongoing care.", preview: "websites" },
+  { n: "05", name: "Product Design", d: "User research, UX audits and MVP planning, with UI design, prototyping and design systems that turn ideas into products people enjoy using.", preview: "design" },
 ];
 
 function Services() {

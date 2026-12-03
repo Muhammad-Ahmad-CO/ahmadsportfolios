@@ -7,6 +7,7 @@
    question and the AI's answer on a loop; Vision -> a mini voxel runner
    game playing live on canvas (VoxelCraft-style); Automation -> Al Fajr
    Foods photo + a task ticker cycling the automation demo's 6 tasks.
+   Websites -> Molten Studio photo; Product Design -> Mehndi House photo.
    The card hides while a demo panel is open and never appears on touch. */
 
 "use client";
@@ -15,9 +16,11 @@ import { useEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import medilensHero from "@/assets/proj-medilens.jpg";
 import alfjrImg from "@/assets/proj-alfjr.jpg";
+import moltenImg from "@/assets/proj-molten.jpg";
+import mehndiImg from "@/assets/proj-mehndi.jpg";
 import voxelVideo from "@/assets/voxelcraft-recording.mp4";
 
-export type HoverService = "ai" | "vision" | "automation";
+export type HoverService = "ai" | "vision" | "automation" | "websites" | "design";
 
 export type MouseRef = React.MutableRefObject<{ x: number; y: number }>;
 
@@ -121,6 +124,22 @@ const PREVIEWS: Record<
     line: "Orders & payments, handled automatically.",
     img: alfjrImg,
     ticker: true,
+  },
+  websites: {
+    wordmark: "Molten",
+    tint: "#f6d400",
+    dark: "#8a7500",
+    title: "Websites",
+    line: "Interfaces, motion and identities for ambitious brands.",
+    img: moltenImg,
+  },
+  design: {
+    wordmark: "Mehndi",
+    tint: "#ddbd7f",
+    dark: "#8a6d2f",
+    title: "Product Design",
+    line: "An online henna shop, designed end to end.",
+    img: mehndiImg,
   },
 };
 
