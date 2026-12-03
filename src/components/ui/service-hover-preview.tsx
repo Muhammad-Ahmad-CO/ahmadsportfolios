@@ -7,7 +7,9 @@
    question and the AI's answer on a loop; Vision -> a mini voxel runner
    game playing live on canvas (VoxelCraft-style); Automation -> Al Fajr
    Foods photo + a task ticker cycling the automation demo's 6 tasks.
-   Websites -> Molten Studio photo; Product Design -> Mehndi House photo.
+   Websites -> Molten Studio photo + a site-status ticker (pages going
+   live); Product Design -> Mehndi House photo + a typewriter that
+   answers design questions on a loop.
    The card hides while a demo panel is open and never appears on touch. */
 
 "use client";
@@ -35,13 +37,13 @@ const AI_PAIRS: [string, string][] = [
   ["Give me 3 app ideas for farmers", "Mandi prices, crop doctor, weather alerts."],
 ];
 
-function AiTypewriter() {
+function AiTypewriter({ pairs = AI_PAIRS }: { pairs?: [string, string][] }) {
   const [pair, setPair] = useState(0);
   const [phase, setPhase] = useState<"q" | "a">("q");
   const [n, setN] = useState(0);
 
   useEffect(() => {
-    const text = phase === "q" ? AI_PAIRS[pair][0] : AI_PAIRS[pair][1];
+    const text = phase === "q" ? pairs[pair][0] : pairs[pair][1];
     if (n < text.length) {
       const timer = setTimeout(() => setN(n + 1), phase === "q" ? 45 : 28);
       return () => clearTimeout(timer);
@@ -54,14 +56,14 @@ function AiTypewriter() {
       return () => clearTimeout(timer);
     }
     const timer = setTimeout(() => {
-      setPair((pair + 1) % AI_PAIRS.length);
+      setPair((pair + 1) % pairs.length);
       setPhase("q");
       setN(0);
     }, 2400);
     return () => clearTimeout(timer);
-  }, [pair, phase, n]);
+  }, [pair, phase, n, pairs]);
 
-  const text = (phase === "q" ? AI_PAIRS[pair][0] : AI_PAIRS[pair][1]).slice(0, n);
+  const text = (phase === "q" ? pairs[pair][0] : pairs[pair][1]).slice(0, n);
   return (
     <p className="mt-3 flex items-center gap-2 rounded-lg bg-[#0C0C0C] px-3 py-2 text-xs text-[#D7E2EA]">
       <span className="shrink-0 font-bold" style={{ color: "#62c8d4" }}>
@@ -84,6 +86,22 @@ const AUTO_TASKS: [string, string][] = [
   ["Weekly report", "Scheduled"],
 ];
 
+/* Design typewriter pairs (Product Design card). */
+const DESIGN_PAIRS: [string, string][] = [
+  ["What does product design include?", "Research, UX, UI — end to end."],
+  ["How do you start a new product?", "Research first, then wireframes."],
+  ["What is a design system?", "One source of truth for every screen."],
+];
+
+/* Site-status ticker rows (Websites card). */
+const SITE_TASKS: [string, string][] = [
+  ["Landing page", "Live"],
+  ["Web app", "Live"],
+  ["SEO audit", "Done"],
+  ["Redesign", "Done"],
+  ["Monthly care", "Active"],
+];
+
 const PREVIEWS: Record<
   HoverService,
   {
@@ -93,9 +111,9 @@ const PREVIEWS: Record<
     title: string;
     line: string;
     img: string;
-    live?: "ai";
+    pairs?: [string, string][];
     video?: boolean;
-    ticker?: boolean;
+    tasks?: [string, string][];
   }
 > = {
   ai: {
@@ -105,7 +123,7 @@ const PREVIEWS: Record<
     title: "AI Integration & Web Apps",
     line: "AI that reads medical documents in seconds.",
     img: medilensHero,
-    live: "ai",
+    pairs: AI_PAIRS,
   },
   vision: {
     wordmark: "Voxel",
@@ -123,7 +141,7 @@ const PREVIEWS: Record<
     title: "Intelligent Automation",
     line: "Orders & payments, handled automatically.",
     img: alfjrImg,
-    ticker: true,
+    tasks: AUTO_TASKS,
   },
   websites: {
     wordmark: "Molten",
@@ -132,6 +150,7 @@ const PREVIEWS: Record<
     title: "Websites",
     line: "Interfaces, motion and identities for ambitious brands.",
     img: moltenImg,
+    tasks: SITE_TASKS,
   },
   design: {
     wordmark: "Mehndi",
@@ -140,6 +159,7 @@ const PREVIEWS: Record<
     title: "Product Design",
     line: "An online henna shop, designed end to end.",
     img: mehndiImg,
+    pairs: DESIGN_PAIRS,
   },
 };
 
@@ -157,8 +177,9 @@ export default function ServiceHoverPreview({
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (service !== "automation") return;
-    const timer = setInterval(() => setTick((v) => (v + 1) % AUTO_TASKS.length), 1400);
+    const tasks = service ? PREVIEWS[service].tasks : undefined;
+    if (!tasks) return;
+    const timer = setInterval(() => setTick((v) => (v + 1) % tasks.length), 1400);
     return () => clearInterval(timer);
   }, [service]);
 
@@ -211,7 +232,8 @@ export default function ServiceHoverPreview({
 
   if (!service) return null;
   const p = PREVIEWS[service];
-  const [task, done] = AUTO_TASKS[tick % AUTO_TASKS.length];
+  const tasks = p.tasks ?? AUTO_TASKS;
+  const [task, done] = tasks[tick % tasks.length];
   return (
     <div
       ref={cardRef}
@@ -260,8 +282,8 @@ export default function ServiceHoverPreview({
           </p>
           <p className="mt-1 text-base font-black uppercase leading-tight">{p.title}</p>
           <p className="mt-1 text-xs leading-relaxed text-[#0C0C0C]/60">{p.line}</p>
-          {p.live === "ai" && <AiTypewriter />}
-          {p.ticker && (
+          {p.pairs && <AiTypewriter pairs={p.pairs} />}
+          {p.tasks && (
             <p key={tick} className="svc-tick-in mt-3 flex items-center justify-between rounded-lg bg-[#0C0C0C] px-3 py-2 text-xs text-[#D7E2EA]">
               <span className="opacity-80">{task}</span>
               <span className="font-bold" style={{ color: "#62c8d4" }}>{done} ✓</span>
