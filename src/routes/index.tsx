@@ -19,7 +19,7 @@ import moltenS4 from "@/assets/molten-s4.jpg";
 import monolithS4 from "@/assets/monolith-s4.jpg";
 import mehndiS4 from "@/assets/mehndi-s4.jpg";
 import curaS4 from "@/assets/cura-s4.jpg";
-import maisonS4 from "@/assets/maison-s4.jpg";
+import drakonS4 from "@/assets/drakon-s4.jpg";
 import verdantS4 from "@/assets/verdant-s4.jpg";
 import alfjrS4 from "@/assets/alfjr-s4.jpg";
 import diwanayDilPoster from "@/assets/diwanay-dil-poster.jpg";
@@ -687,7 +687,7 @@ const FOLDER_WORDMARK: Record<string, string> = {
   "monolith-studio": "Monolith",
   "mehndi-house": "Mehndi",
   "cura-climate": "CURA",
-  "maison-home-store": "Maison",
+  "dragon-type-specimen": "Drakon",
   "verdant-studio": "Verdant",
   "al-fajr-foods": "Fajr",
 };
@@ -701,7 +701,7 @@ const FOLDER_TINT: Record<string, string> = {
   "monolith-studio": "#8a7cf5",
   "mehndi-house": "#ddbd7f",
   "cura-climate": "#9aa5ad",
-  "maison-home-store": "#d9a441",
+  "dragon-type-specimen": "#de0902",
   "verdant-studio": "#2f9e6e",
   "al-fajr-foods": "#e2574c",
 };
@@ -717,7 +717,7 @@ function sheetsFor(p: (typeof PROJECTS)[number]): LookbookSheet[] {
     "monolith-studio": [p.img ?? "", p.gallery[0], p.gallery[1], monolithS4],
     "mehndi-house": [p.img ?? "", p.gallery[0], p.gallery[1], mehndiS4],
     "cura-climate": [p.img ?? "", p.gallery[0], p.gallery[1], curaS4],
-    "maison-home-store": [p.img ?? "", p.gallery[0], p.gallery[1], maisonS4],
+    "dragon-type-specimen": [p.img ?? "", p.gallery[0], p.gallery[1], drakonS4],
     "verdant-studio": [p.img ?? "", p.gallery[0], p.gallery[1], verdantS4],
     "al-fajr-foods": [p.img ?? "", p.gallery[0], p.gallery[1], alfjrS4],
   };
@@ -764,11 +764,11 @@ function sheetsFor(p: (typeof PROJECTS)[number]): LookbookSheet[] {
       { title: "Proof points", code: "03 · Proof", detail: "84% reduction, 99 TPA pilot" },
       { title: "Collaborators", code: "04 · Partners", detail: "Validating with industry leaders" },
     ],
-    "maison-home-store": [
-      { title: "Hero", code: "01 · Hero", detail: "Objects of quiet beauty" },
-      { title: "Lighting", code: "02 · Collection", detail: "Featured lighting collection" },
-      { title: "Products", code: "03 · Shop", detail: "Pendant, lamp, vessel, bowl" },
-      { title: "Just arrived", code: "04 · New", detail: "Latest products" },
+    "dragon-type-specimen": [
+      { title: "Cover", code: "01 · Cover", detail: "Black dragon, red Ember cover" },
+      { title: "Alphabet", code: "02 · A–Z", detail: "Uppercase, alternates, numerals" },
+      { title: "Type Tester", code: "03 · Tester", detail: "AHMED in the real DRAKON face" },
+      { title: "Dragon", code: "04 · Dragon", detail: "Black WebGL dragon, open jaw" },
     ],
     "verdant-studio": [
       { title: "Hero", code: "01 · Hero", detail: "Design, reimagined" },

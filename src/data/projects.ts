@@ -3,7 +3,7 @@ import projMolten from "@/assets/proj-molten.jpg";
 import projMonolith from "@/assets/proj-monolith.jpg";
 import projMehndi from "@/assets/proj-mehndi.jpg";
 import projCement from "@/assets/proj-cement.jpg";
-import projHearth from "@/assets/proj-hearth.jpg";
+import projDrakon from "@/assets/proj-drakon.jpg";
 import projBloom from "@/assets/proj-bloom.jpg";
 import projAlfjr from "@/assets/proj-alfjr.jpg";
 import projTraptower from "@/assets/proj-traptower.jpg";
@@ -17,8 +17,8 @@ import mehndiG1 from "@/assets/mehndi-g1.jpg";
 import mehndiG2 from "@/assets/mehndi-g2.jpg";
 import cementG1 from "@/assets/cement-g1.jpg";
 import cementG2 from "@/assets/cement-g2.jpg";
-import hearthG1 from "@/assets/hearth-g1.jpg";
-import hearthG2 from "@/assets/hearth-g2.jpg";
+import drakonG1 from "@/assets/drakon-g1.jpg";
+import drakonG2 from "@/assets/drakon-g2.jpg";
 import bloomG1 from "@/assets/bloom-g1.jpg";
 import bloomG2 from "@/assets/bloom-g2.jpg";
 import alfjrG1 from "@/assets/alfjr-g1.jpg";
@@ -199,24 +199,25 @@ export const PROJECTS: Project[] = [
   },
   {
     n: "08",
-    slug: "maison-home-store",
-    name: "Maison Home Store",
-    category: "E-commerce",
-    url: "https://home-hearth-store.lovable.app",
-    img: projHearth,
-    gallery: [hearthG1, hearthG2],
-    desc: "A calm e-commerce experience for handcrafted home goods: featured collections, product cards with pricing and materials, and a warm, minimal shopping flow.",
+    slug: "dragon-type-specimen",
+    name: "DRAKON",
+    category: "Type Foundry",
+    url: "https://dragon-type-specimen.vercel.app/",
+    repo: "dragon-type-specimen",
+    img: projDrakon,
+    gallery: [drakonG1, drakonG2],
+    desc: "A scroll-driven type-foundry specimen book: a glossy black WebGL dragon lives in seven pages of an original angular slab-serif face, with three themes, a live type tester and a roar.",
     overview:
-      "Handcrafted goods sell on texture and material, so the storefront gives photography room to breathe. Collections lead, product cards carry price and material up front, and the checkout path stays short enough that browsing never turns into friction.",
+      "A typeface needs a stage, so the specimen is a book you scroll through — seven pages in one pinned stage, the dragon coiling around the letterforms as you go. Three themes (Ember, Onyx, Emerald), a type tester that sets any word in the real DRAKON face, a roar with sound, and pricing from $49 a weight to the $298 Premium Limited Edition.",
     highlights: [
-      "Collection-first browsing with large imagery",
-      "Product cards showing price and materials",
-      "Short, distraction-free purchase flow",
+      "Black WebGL dragon across 7 scroll-driven pages",
+      "Original DRAKON slab-serif face in 4 weights + alternates",
+      "Live type tester, 3 themes, roar with sound",
     ],
-    stack: ["React", "TypeScript", "Tailwind CSS"],
-    year: "2025",
+    stack: ["React", "Vite", "TypeScript", "Three.js"],
+    year: "2026",
     role: "Design & Front-end",
-    tags: ["Shop", "Catalog", "Minimal"],
+    tags: ["Typography", "WebGL", "Scroll"],
   },
   {
     n: "09",
