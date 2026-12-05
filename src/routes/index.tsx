@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import { flushSync } from "react-dom";
 import { motion, useScroll, useTransform, useMotionValue, useSpring, useInView } from "framer-motion";
 
-import { ArrowUpRight, Mail, Home, Sparkles, Instagram } from "lucide-react";
+import { AppWindow, ArrowUpRight, Mail, Home, Sparkles, Instagram } from "lucide-react";
 import portrait from "@/assets/portrait.png";
 import { PROJECTS } from "@/data/projects";
 import type { LookbookSheet } from "@/components/ui/frosted-folder-lookbook";
@@ -59,6 +59,10 @@ import { notifyNowPlaying } from "@/lib/mascot-events";
 
 const FloatingStar = lazy(() => import("@/components/floating-star"));
 const FrostedFolderLookbook = lazy(() => import("@/components/ui/frosted-folder-lookbook"));
+
+// OS Dock Popup: the whole os-dock folder is one lazy chunk — it loads
+// only after the dock button is used, so first paint is untouched.
+const OsDockPopup = lazy(() => import("@/components/os-dock/os-popup"));
 
 const OG_IMAGE =
   "https://ahmadsportfolios.lovable.app/__l5e/assets-v1/aa312427-1156-4d89-b0c4-deef4309bf2d/og-portfolio.jpg";
@@ -1192,6 +1196,7 @@ function Faq() {
 
 function Index() {
   const [showClock, setShowClock] = useState(true);
+  const [osOpen, setOsOpen] = useState(false);
   const [clockMode, setClockMode] = useState<ClockMode>("analog");
   const toggleClock = () => setClockMode((m) => (m === "digital" ? "analog" : "digital"));
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -1334,6 +1339,14 @@ function Index() {
           <DockIcon href={INSTAGRAM} label="Instagram">
             <Instagram className="h-4 w-4 sm:h-5 sm:w-5" />
           </DockIcon>
+          <DockIcon label="Operating Systems" onClick={() => setOsOpen((v) => !v)}>
+            <span
+              onMouseEnter={() => setOsOpen(true)}
+              className="flex items-center justify-center"
+            >
+              <AppWindow className="h-4 w-4 sm:h-5 sm:w-5" />
+            </span>
+          </DockIcon>
           <div className="mx-0.5 sm:mx-1 h-6 sm:h-8 w-px self-center bg-white/10" />
           <div className="self-center flex items-center gap-1.5">
             <button
@@ -1355,6 +1368,11 @@ function Index() {
           </div>
         </Dock>
       </div>
+      {osOpen ? (
+        <Suspense fallback={null}>
+          <OsDockPopup onClose={() => setOsOpen(false)} />
+        </Suspense>
+      ) : null}
     </main>
     </>
   );
