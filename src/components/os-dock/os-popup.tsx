@@ -271,3 +271,5 @@ export function OsDockPopup({ onClose }: { onClose: () => void }) {
     </OsWindowManager>
   );
 }
+
+export default OsDockPopup;
