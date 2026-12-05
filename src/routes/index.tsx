@@ -290,6 +290,7 @@ function Hero() {
             {[
               { l: "About", h: "#about" },
               { l: "Projects", h: "#projects" },
+              { l: "Now Playing", h: "#now-playing" },
               { l: "FAQ", h: "#faq" },
               { l: "Contact", h: "#footer" },
             ].map((n) => (
